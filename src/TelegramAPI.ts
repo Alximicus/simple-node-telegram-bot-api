@@ -45,6 +45,10 @@ export class TelegramAPI implements Telegram.Bot {
     return this._call('answerWebAppQuery', params);
   }
 
+  answerWidgetQuery(params: Telegram.Params.AnswerWidgetQuery): ITelegramResponse<true> {
+    return this._call('answerWidgetQuery', params);
+  }
+
   approveChatJoinRequest(params: Telegram.Params.ApproveChatJoinRequest): ITelegramResponse<true> {
     return this._call('approveChatJoinRequest', params);
   }
@@ -115,6 +119,10 @@ export class TelegramAPI implements Telegram.Bot {
 
   deleteAllMessageReactions(params: Telegram.Params.DeleteAllMessageReactions): ITelegramResponse<true> {
     return this._call('deleteAllMessageReactions', params);
+  }
+
+  deleteBusinessAccountGift(params: Telegram.Params.DeleteBusinessAccountGift): ITelegramResponse<true> {
+    return this._call('deleteBusinessAccountGift', params);
   }
 
   deleteBusinessMessages(params: Telegram.Params.DeleteBusinessMessages): ITelegramResponse<true> {
@@ -225,6 +233,14 @@ export class TelegramAPI implements Telegram.Bot {
     return this._call('editMessageText', params);
   }
 
+  editMessageWidgetData(params: Telegram.Params.EditMessageWidgetData): ITelegramResponse<true> {
+    return this._call('editMessageWidgetData', params);
+  }
+
+  editSharedWidgetData(params: Telegram.Params.EditSharedWidgetData): ITelegramResponse<true> {
+    return this._call('editSharedWidgetData', params);
+  }
+
   editStory(params: Telegram.Params.EditStory): ITelegramResponse<Telegram.Story> {
     return this._call('editStory', params);
   }
@@ -285,6 +301,10 @@ export class TelegramAPI implements Telegram.Bot {
     return this._call('getChatMenuButton', params);
   }
 
+  getChatShareThemeBackdrops(): ITelegramResponse<Telegram.ChatShareThemeBackdrops> {
+    return this._call('getChatShareThemeBackdrops');
+  }
+
   getCustomEmojiStickers(params: Telegram.Params.GetCustomEmojiStickers): ITelegramResponse<ReadonlyArray<Telegram.Sticker>> {
     return this._call('getCustomEmojiStickers', params);
   }
@@ -309,7 +329,7 @@ export class TelegramAPI implements Telegram.Bot {
     return this._call('getManagedBotToken', params);
   }
 
-  getMe(): ITelegramResponse<Telegram.User> {
+  getMe(): ITelegramResponse<Telegram.BotFullInfo> {
     return this._call('getMe');
   }
 
@@ -343,6 +363,10 @@ export class TelegramAPI implements Telegram.Bot {
 
   getStickerSet(params: Telegram.Params.GetStickerSet): ITelegramResponse<Telegram.StickerSet> {
     return this._call('getStickerSet', params);
+  }
+
+  getUniqueGift(params: Telegram.Params.GetUniqueGift): ITelegramResponse<Telegram.UniqueGift> {
+    return this._call('getUniqueGift', params);
   }
 
   getUpdates(params: Telegram.Params.GetUpdates): ITelegramResponse<ReadonlyArray<Telegram.Update>> {
@@ -572,6 +596,10 @@ export class TelegramAPI implements Telegram.Bot {
     return this._call('sendRichMessageDraft', params);
   }
 
+  sendSharedWidget(params: Telegram.Params.SendSharedWidget): ITelegramResponse<Telegram.Message> {
+    return this._call('sendSharedWidget', params);
+  }
+
   sendSticker(params: Telegram.Params.SendSticker): ITelegramResponse<Telegram.Message> {
     if (params.sticker != null && typeof params.sticker === 'object') {
       return this._sendForm('sendSticker', params, 'sticker');
@@ -611,6 +639,10 @@ export class TelegramAPI implements Telegram.Bot {
       return this._sendForm('sendVoice', params, 'voice');
     }
     return this._call('sendVoice', params);
+  }
+
+  sendWidget(params: Telegram.Params.SendWidget): ITelegramResponse<Telegram.Message> {
+    return this._call('sendWidget', params);
   }
 
   setBusinessAccountBio(params: Telegram.Params.SetBusinessAccountBio): ITelegramResponse<true> {
@@ -702,6 +734,10 @@ export class TelegramAPI implements Telegram.Bot {
 
   setMyProfilePhoto(params: Telegram.Params.SetMyProfilePhoto): ITelegramResponse<true> {
     return this._call('setMyProfilePhoto', params);
+  }
+
+  setMySettings(params: Telegram.Params.SetMySettings): ITelegramResponse<true> {
+    return this._call('setMySettings', params);
   }
 
   setMyShortDescription(params: Telegram.Params.SetMyShortDescription): ITelegramResponse<true> {

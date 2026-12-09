@@ -1,6 +1,6 @@
 /**
- Bot API 10.3
- August 24, 2026
+ Bot API 10.5
+ November 22, 2026
  */
 
 export namespace Telegram {
@@ -11,7 +11,7 @@ export namespace Telegram {
    * This object represents an incoming update.At most one of the optional fields can be present in any given update.
    */
   export type Update = Readonly<{
-    update_id: number; /** The update's unique identifier. Update identifiers start from a certain positive number and increase sequentially. This identifier becomes especially handy if you're using webhooks, since it allows you to ignore repeated updates or to restore the correct update sequence, should they get out of order. If there are no new updates for at least a week, then identifier of the next update will be chosen randomly instead of sequentially. */
+    update_id: number; /** The update's unique identifier. Update identifiers start from a certain positive number and increase sequentially. This identifier becomes especially handy if you're using webhooks, since it allows you to ignore repeated updates or to restore the correct update sequence, should they get out of order. If there are no new updates for at least a week, then the identifier of the next update will be chosen randomly instead of sequentially. */
     message?: Message; /** Optional. New incoming message of any kind - text, photo, sticker, etc. */
     edited_message?: Message; /** Optional. New version of a message that is known to the bot and was edited. This update may at times be triggered by changes to message fields that are either unavailable or not actively used by your bot. */
     channel_post?: Message; /** Optional. New incoming channel post of any kind - text, photo, sticker, etc. */
@@ -22,21 +22,23 @@ export namespace Telegram {
     deleted_business_messages?: BusinessMessagesDeleted; /** Optional. Messages were deleted from a connected business account */
     guest_message?: Message; /** Optional. New guest message. The bot can use the field Message.guest_query_id and the method answerGuestQuery to send a message in response. */
     message_reaction?: MessageReactionUpdated; /** Optional. A reaction to a message was changed by a user. The bot must be an administrator in the chat and must explicitly specify "message_reaction" in the list of allowed_updates to receive these updates. The update isn't received for reactions set by bots. */
-    message_reaction_count?: MessageReactionCountUpdated; /** Optional. Reactions to a message with anonymous reactions were changed. The bot must be an administrator in the chat and must explicitly specify "message_reaction_count" in the list of allowed_updates to receive these updates. The updates are grouped and can be sent with delay up to a few minutes. */
+    message_reaction_count?: MessageReactionCountUpdated; /** Optional. Reactions to a message with anonymous reactions were changed. The bot must be an administrator in the chat and must explicitly specify "message_reaction_count" in the list of allowed_updates to receive these updates. The updates are grouped and can be sent with a delay of up to a few minutes. */
     inline_query?: InlineQuery; /** Optional. New incoming inline query */
-    chosen_inline_result?: ChosenInlineResult; /** Optional. The result of an inline query that was chosen by a user and sent to their chat partner. Please see our documentation on the feedback collecting for details on how to enable these updates for your bot. */
+    chosen_inline_result?: ChosenInlineResult; /** Optional. The result of an inline query that was chosen by a user and sent to their chat partner. Please see our documentation on the feedback collecting for details on how to enable these updates for your bot. The updates can also be enabled using the parameter inline_feedback_share_denominator of the method setMySettings. */
     callback_query?: CallbackQuery; /** Optional. New incoming callback query */
+    widget_query?: WidgetQuery; /** Optional. New incoming query from a widget in a message sent by the bot or via the bot */
+    shared_widget_query?: SharedWidgetQuery; /** Optional. New incoming query from a forwarded message with a shared widget */
     shipping_query?: ShippingQuery; /** Optional. New incoming shipping query. Only for invoices with flexible price. */
     pre_checkout_query?: PreCheckoutQuery; /** Optional. New incoming pre-checkout query. Contains full information about checkout. */
     purchased_paid_media?: PaidMediaPurchased; /** Optional. A user purchased paid media with a non-empty payload sent by the bot in a non-channel chat */
-    poll?: Poll; /** Optional. New poll state. Bots receive only updates about manually stopped polls and polls, which are sent by the bot. */
+    poll?: Poll; /** Optional. New poll state. Bots receive only updates about manually stopped polls and polls which are sent by the bot. */
     poll_answer?: PollAnswer; /** Optional. A user changed their answer in a non-anonymous poll. Bots receive new votes only in polls that were sent by the bot itself. */
     my_chat_member?: ChatMemberUpdated; /** Optional. The bot's chat member status was updated in a chat. For private chats, this update is received only when the bot is blocked or unblocked by the user. */
     chat_member?: ChatMemberUpdated; /** Optional. A chat member's status was updated in a chat. The bot must be an administrator in the chat and must explicitly specify "chat_member" in the list of allowed_updates to receive these updates. */
     chat_join_request?: ChatJoinRequest; /** Optional. A request to join the chat has been sent. The bot must have the can_invite_users administrator right in the chat to receive these updates. */
     chat_boost?: ChatBoostUpdated; /** Optional. A chat boost was added or changed. The bot must be an administrator in the chat to receive these updates. */
     removed_chat_boost?: ChatBoostRemoved; /** Optional. A boost was removed from a chat. The bot must be an administrator in the chat to receive these updates. */
-    managed_bot?: ManagedBotUpdated; /** Optional. A new bot was created to be managed by the bot, or token or owner of a managed bot was changed */
+    managed_bot?: ManagedBotUpdated; /** Optional. A new bot was created to be managed by the bot, or the token or owner of a managed bot was changed */
     subscription?: BotSubscriptionUpdated; /** Optional. User payment subscription has changed */
     stopped_message_generation?: MessageGenerationStopped; /** Optional. A user asked the bot to stop the generation of a message */
   }>;
@@ -59,10 +61,34 @@ export namespace Telegram {
   /** Available types */
 
   /**
+   * This object contains full information about the bot itself.
+   */
+  export type BotFullInfo = Readonly<{
+    id: number; /** Unique identifier for this bot. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a 64-bit integer or double-precision float type is safe for storing this identifier. */
+    is_bot: true; /** Always True */
+    first_name: string; /** Bot's first name */
+    username?: string; /** Optional. Bot's username */
+    active_usernames?: ReadonlyArray<string>; /** Optional. If non-empty, the list of all active usernames of the bot */
+    can_join_groups: boolean; /** True, if the bot can be added to groups */
+    can_read_all_group_messages: boolean; /** True, if privacy mode is disabled for the bot */
+    supports_guest_queries: boolean; /** True, if the bot supports guest queries from chats it is not a member of */
+    supports_inline_queries: boolean; /** True, if the bot supports inline queries */
+    inline_query_placeholder?: string; /** Optional. Placeholder for inline queries, which is shown in the input field after the bot's username; omitted if the default placeholder is used */
+    needs_inline_query_location: boolean; /** True, if the bot requests the location of the user with every inline query */
+    can_connect_to_business: boolean; /** True, if the bot can be connected to a user account to manage it */
+    has_main_web_app: boolean; /** True, if the bot has a main Web App */
+    has_topics_enabled: boolean; /** True, if the bot has forum topic mode enabled in private chats */
+    allows_users_to_create_topics: boolean; /** True, if the bot allows users to create and delete topics in private chats */
+    has_topic_sidebar: boolean; /** True, if topics in private chats with the bot are shown in a sidebar */
+    can_manage_bots: boolean; /** True, if other bots can be created to be controlled by the bot */
+    supports_join_request_queries: boolean; /** True, if the bot supports join request queries and can be assigned to process them */
+  }>;
+
+  /**
    * This object represents a Telegram user or bot.
    */
   export type User = Readonly<{
-    id: number; /** Unique identifier for this user or bot. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a 64-bit integer or double-precision float type are safe for storing this identifier. */
+    id: number; /** Unique identifier for this user or bot. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a 64-bit integer or double-precision float type is safe for storing this identifier. */
     is_bot: boolean; /** True, if this user is a bot */
     first_name: string; /** User's or bot's first name */
     last_name?: string; /** Optional. User's or bot's last name */
@@ -70,23 +96,13 @@ export namespace Telegram {
     language_code?: string; /** Optional. IETF language tag of the user's language */
     is_premium?: true; /** Optional. True, if this user is a Telegram Premium user */
     added_to_attachment_menu?: true; /** Optional. True, if this user added the bot to the attachment menu */
-    can_join_groups?: boolean; /** Optional. True, if the bot can be invited to groups. Returned only in getMe. */
-    can_read_all_group_messages?: boolean; /** Optional. True, if privacy mode is disabled for the bot. Returned only in getMe. */
-    supports_guest_queries?: boolean; /** Optional. True, if the bot supports guest queries from chats it is not a member of. Returned only in getMe. */
-    supports_inline_queries?: boolean; /** Optional. True, if the bot supports inline queries. Returned only in getMe. */
-    can_connect_to_business?: boolean; /** Optional. True, if the bot can be connected to a user account to manage it. Returned only in getMe. */
-    has_main_web_app?: boolean; /** Optional. True, if the bot has a main Web App. Returned only in getMe. */
-    has_topics_enabled?: boolean; /** Optional. True, if the bot has forum topic mode enabled in private chats. Returned only in getMe. */
-    allows_users_to_create_topics?: boolean; /** Optional. True, if the bot allows users to create and delete topics in private chats. Returned only in getMe. */
-    can_manage_bots?: boolean; /** Optional. True, if other bots can be created to be controlled by the bot. Returned only in getMe. */
-    supports_join_request_queries?: boolean; /** Optional. True, if the bot supports join request queries and can be assigned to process them. Returned only in getMe. */
   }>;
 
   /**
    * This object represents a chat.
    */
   export type Chat = Readonly<{
-    id: number; /** Unique identifier for this chat. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type are safe for storing this identifier. */
+    id: number; /** Unique identifier for this chat. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type is safe for storing this identifier. */
     type: string; /** Type of the chat, can be either “private”, “group”, “supergroup” or “channel” */
     title?: string; /** Optional. Title, for supergroups, channels and group chats */
     username?: string; /** Optional. Username, for private chats, supergroups and channels if available */
@@ -100,7 +116,7 @@ export namespace Telegram {
    * This object contains full information about a chat.
    */
   export type ChatFullInfo = Readonly<{
-    id: number; /** Unique identifier for this chat. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type are safe for storing this identifier. */
+    id: number; /** Unique identifier for this chat. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type is safe for storing this identifier. */
     type: string; /** Type of the chat, can be either “private”, “group”, “supergroup” or “channel” */
     title?: string; /** Optional. Title, for supergroups, channels and group chats */
     username?: string; /** Optional. Username, for private chats, supergroups and channels if available */
@@ -125,7 +141,7 @@ export namespace Telegram {
     emoji_status_custom_emoji_id?: string; /** Optional. Custom emoji identifier of the emoji status of the chat or the other party in a private chat */
     emoji_status_expiration_date?: number; /** Optional. Expiration date of the emoji status of the chat or the other party in a private chat, in Unix time, if any */
     bio?: string; /** Optional. Bio of the other party in a private chat */
-    has_private_forwards?: true; /** Optional. True, if privacy settings of the other party in the private chat allows to use tg://user?id=<user_id> links only in chats with the user */
+    has_private_forwards?: true; /** Optional. True, if the privacy settings of the other party in the private chat allow using tg://user?id=<user_id> links only in chats with the user */
     has_restricted_voice_and_video_messages?: true; /** Optional. True, if the privacy settings of the other party restrict sending voice and video note messages in the private chat */
     join_to_send_messages?: true; /** Optional. True, if users need to join the supergroup before they can send messages */
     join_by_request?: true; /** Optional. True, if all users directly joining the supergroup without using an invite link need to be approved by supergroup administrators */
@@ -145,7 +161,7 @@ export namespace Telegram {
     sticker_set_name?: string; /** Optional. For supergroups, name of the group sticker set */
     can_set_sticker_set?: true; /** Optional. True, if the bot can change the group sticker set */
     custom_emoji_sticker_set_name?: string; /** Optional. For supergroups, the name of the group's custom emoji sticker set. Custom emoji from this set can be used by all users and bots in the group. */
-    linked_chat_id?: number; /** Optional. Unique identifier for the linked chat, i.e. the discussion group identifier for a channel and vice versa; for supergroups and channel chats. This identifier may be greater than 32 bits and some programming languages may have difficulty/silent defects in interpreting it. But it is smaller than 52 bits, so a signed 64 bit integer or double-precision float type are safe for storing this identifier. */
+    linked_chat_id?: number; /** Optional. Unique identifier for the linked chat, i.e. the discussion group identifier for a channel and vice versa; for supergroups and channel chats. This identifier may be greater than 32 bits and some programming languages may have difficulty/silent defects in interpreting it. But it is smaller than 52 bits, so a signed 64-bit integer or double-precision float type is safe for storing this identifier. */
     location?: ChatLocation; /** Optional. For supergroups, the location to which the supergroup is connected */
     rating?: UserRating; /** Optional. For private chats, the rating of the user if any */
     first_profile_audio?: Audio; /** Optional. For private chats, the first audio added to the profile of the user */
@@ -153,6 +169,8 @@ export namespace Telegram {
     paid_message_star_count?: number; /** Optional. The number of Telegram Stars a general user has to pay to send a message to the chat */
     guard_bot?: User; /** Optional. The bot that processes join request queries in the chat. The field is only available to chat administrators. */
     community?: Community; /** Optional. The Community to which the chat belongs */
+    ton_wallet_card?: TonWalletCard; /** Optional. For private chats, the TON wallet card of the user, which is shown on their profile page */
+    share_theme?: ChatShareTheme; /** Optional. For private chats, supergroups and channels, the theme of the screen for sharing a link to the user or the chat; omitted if the default theme is used */
   }>;
 
   /**
@@ -209,9 +227,10 @@ export namespace Telegram {
     video?: Video; /** Optional. Message is a video, information about the video */
     video_note?: VideoNote; /** Optional. Message is a video note, information about the video message */
     voice?: Voice; /** Optional. Message is a voice message, information about the file */
-    caption?: string; /** Optional. Caption for the animation, audio, document, paid media, photo, video or voice */
+    widget?: Widget; /** Optional. Message is an HTML widget, information about the widget */
+    caption?: string; /** Optional. Caption for the animation, audio, document, live photo, paid media, photo, video, voice, or widget */
     caption_entities?: ReadonlyArray<MessageEntity>; /** Optional. For messages with a caption, special entities like usernames, URLs, bot commands, etc. that appear in the caption */
-    show_caption_above_media?: true; /** Optional. True, if the caption must be shown above the message media */
+    show_caption_above_media?: true; /** Optional. True, if the caption must be shown above the message media or the widget */
     has_media_spoiler?: true; /** Optional. True, if the message media is covered by a spoiler animation */
     checklist?: Checklist; /** Optional. Message is a checklist */
     contact?: Contact; /** Optional. Message is a shared contact, information about the contact */
@@ -225,14 +244,14 @@ export namespace Telegram {
     chat_owner_left?: ChatOwnerLeft; /** Optional. Service message: chat owner has left */
     chat_owner_changed?: ChatOwnerChanged; /** Optional. Service message: chat owner has changed */
     new_chat_title?: string; /** Optional. A chat title was changed to this value */
-    new_chat_photo?: ReadonlyArray<PhotoSize>; /** Optional. A chat photo was change to this value */
+    new_chat_photo?: ReadonlyArray<PhotoSize>; /** Optional. A chat photo was changed to this value */
     delete_chat_photo?: true; /** Optional. Service message: the chat photo was deleted */
     group_chat_created?: true; /** Optional. Service message: the group has been created */
-    supergroup_chat_created?: true; /** Optional. Service message: the supergroup has been created. This field can't be received in a message coming through updates, because bot can't be a member of a supergroup when it is created. It can only be found in reply_to_message if someone replies to a very first message in a directly created supergroup. */
-    channel_chat_created?: true; /** Optional. Service message: the channel has been created. This field can't be received in a message coming through updates, because bot can't be a member of a channel when it is created. It can only be found in reply_to_message if someone replies to a very first message in a channel. */
+    supergroup_chat_created?: true; /** Optional. Service message: the supergroup has been created. This field can't be received in a message coming through updates, because a bot can't be a member of a supergroup when it is created. It can only be found in reply_to_message if someone replies to the very first message in a directly created supergroup. */
+    channel_chat_created?: true; /** Optional. Service message: the channel has been created. This field can't be received in a message coming through updates, because a bot can't be a member of a channel when it is created. It can only be found in reply_to_message if someone replies to the very first message in a channel. */
     message_auto_delete_timer_changed?: MessageAutoDeleteTimerChanged; /** Optional. Service message: auto-delete timer settings changed in the chat */
-    migrate_to_chat_id?: number; /** Optional. The group has been migrated to a supergroup with the specified identifier. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type are safe for storing this identifier. */
-    migrate_from_chat_id?: number; /** Optional. The supergroup has been migrated from a group with the specified identifier. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type are safe for storing this identifier. */
+    migrate_to_chat_id?: number; /** Optional. The group has been migrated to a supergroup with the specified identifier. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type is safe for storing this identifier. */
+    migrate_from_chat_id?: number; /** Optional. The supergroup has been migrated from a group with the specified identifier. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type is safe for storing this identifier. */
     pinned_message?: MaybeInaccessibleMessage; /** Optional. Specified message was pinned. Note that the Message object in this field will not contain further reply_to_message fields even if it itself is a reply. */
     invoice?: Invoice; /** Optional. Message is an invoice for a payment, information about the invoice. More about payments » */
     successful_payment?: SuccessfulPayment; /** Optional. Message is a service message about a successful payment, information about the payment. More about payments » */
@@ -243,7 +262,7 @@ export namespace Telegram {
     unique_gift?: UniqueGiftInfo; /** Optional. Service message: a unique gift was sent or received */
     gift_upgrade_sent?: GiftInfo; /** Optional. Service message: upgrade of a gift was purchased after the gift was sent */
     connected_website?: string; /** Optional. The domain name of the website on which the user has logged in. More about Telegram Login » */
-    write_access_allowed?: WriteAccessAllowed; /** Optional. Service message: the user allowed the bot to write messages after adding it to the attachment or side menu, launching a Web App from a link, or accepting an explicit request from a Web App sent by the method requestWriteAccess */
+    write_access_allowed?: WriteAccessAllowed; /** Optional. Service message: the user allowed the bot to write messages after adding it to the attachment or side menu, launching a Web App from a link, or accepting an explicit request from a Web App sent by the method requestWriteAccess, or the user was invited to the private chat with the bot by the owner of the bot */
     passport_data?: PassportData; /** Optional. Telegram Passport data */
     proximity_alert_triggered?: ProximityAlertTriggered; /** Optional. Service message: a user in the chat triggered another user's proximity alert while sharing Live Location */
     boost_added?: ChatBoostAdded; /** Optional. Service message: user boosted the chat */
@@ -266,6 +285,7 @@ export namespace Telegram {
     giveaway_completed?: GiveawayCompleted; /** Optional. Service message: a giveaway without public winners was completed */
     managed_bot_created?: ManagedBotCreated; /** Optional. Service message: user created a bot that will be managed by the current bot */
     paid_message_price_changed?: PaidMessagePriceChanged; /** Optional. Service message: the price for paid messages has changed in the chat */
+    paid_messages_waived?: PaidMessagesWaived; /** Optional. Service message: the sender of the message used a link of the other user, which allows sending messages to the user without paying Telegram Stars */
     poll_option_added?: PollOptionAdded; /** Optional. Service message: answer option was added to a poll */
     poll_option_deleted?: PollOptionDeleted; /** Optional. Service message: answer option was deleted from a poll */
     suggested_post_approved?: SuggestedPostApproved; /** Optional. Service message: a suggested post was approved */
@@ -273,6 +293,7 @@ export namespace Telegram {
     suggested_post_declined?: SuggestedPostDeclined; /** Optional. Service message: a suggested post was declined */
     suggested_post_paid?: SuggestedPostPaid; /** Optional. Service message: payment for a suggested post was received */
     suggested_post_refunded?: SuggestedPostRefunded; /** Optional. Service message: payment for a suggested post was refunded */
+    ton_wallet_transfer?: TonWalletTransfer; /** Optional. Service message: a transfer with a TON wallet */
     video_chat_scheduled?: VideoChatScheduled; /** Optional. Service message: video chat scheduled */
     video_chat_started?: VideoChatStarted; /** Optional. Service message: video chat started */
     video_chat_ended?: VideoChatEnded; /** Optional. Service message: video chat ended */
@@ -285,7 +306,7 @@ export namespace Telegram {
    * This object represents a unique message identifier.
    */
   export type MessageId = Readonly<{
-    message_id: number; /** Unique message identifier. In specific instances (e.g., message containing a video sent to a big chat), the server might automatically schedule a message instead of sending it immediately. In such cases, this field will be 0 and the relevant message will be unusable until it is actually sent. */
+    message_id: number; /** Unique message identifier. In specific instances (e.g., a message containing a video sent to a big chat), the server might automatically schedule a message instead of sending it immediately. In such cases, this field will be 0 and the relevant message will be unusable until it is actually sent. */
   }>;
 
   /**
@@ -306,10 +327,10 @@ export namespace Telegram {
    * This object represents one special entity in a text message. For example, hashtags, usernames, URLs, etc.
    */
   export type MessageEntity = Readonly<{
-    type: string; /** Type of the entity. Currently, can be “mention” (@username), “hashtag” (#hashtag or #hashtag@chatusername), “cashtag” ($USD or $USD@chatusername), “bot_command” (/start@jobs_bot), “url” (https://telegram.org), “email” (do-not-reply@telegram.org), “phone_number” (+1-212-555-0123), “bold” (bold text), “italic” (italic text), “underline” (underlined text), “strikethrough” (strikethrough text), “spoiler” (spoiler message), “blockquote” (block quotation), “expandable_blockquote” (collapsed-by-default block quotation), “code” (monowidth string), “pre” (monowidth block), “text_link” (for clickable text URLs), “text_mention” (for users without usernames), “custom_emoji” (for inline custom emoji stickers), or “date_time” (for formatted date and time). */
+    type: string; /** Type of the entity. Currently, can be “mention” (@username), “hashtag” (#hashtag or #hashtag@chatusername), “cashtag” ($USD or $USD@chatusername), “bot_command” (/start@jobs_bot), “url” (https://telegram.org), “email” (do-not-reply@telegram.org), “phone_number” (+1-212-555-0123), “bank_card_number” (bank card number), “ton_address” (address in the TON blockchain), “bold” (bold text), “italic” (italic text), “underline” (underlined text), “strikethrough” (strikethrough text), “spoiler” (spoiler message), “blockquote” (block quotation), “expandable_blockquote” (collapsed-by-default block quotation), “code” (monowidth string), “pre” (monowidth block), “text_link” (for clickable text URLs), “text_mention” (for users without usernames), “custom_emoji” (for inline custom emoji stickers), or “date_time” (for formatted date and time). */
     offset: number; /** Offset in UTF-16 code units to the start of the entity */
     length: number; /** Length of the entity in UTF-16 code units */
-    url?: string; /** Optional. For “text_link” only, URL that will be opened after user taps on the text */
+    url?: string; /** Optional. For “text_link” only, URL that will be opened after the user taps on the text */
     user?: User; /** Optional. For “text_mention” only, the mentioned user */
     language?: string; /** Optional. For “pre” only, the programming language of the entity text */
     custom_emoji_id?: string; /** Optional. For “custom_emoji” only, unique identifier of the custom emoji. Use getCustomEmojiStickers to get full information about the sticker. */
@@ -321,9 +342,10 @@ export namespace Telegram {
    * This object contains information about the quoted part of a message that is replied to by the given message.
    */
   export type TextQuote = Readonly<{
-    text: string; /** Text of the quoted part of a message that is replied to by the given message */
+    text: string; /** Text of the quoted part of a message that is replied to by the given message; may be empty if the quote was chosen from a rich message */
     entities?: ReadonlyArray<MessageEntity>; /** Optional. Special entities that appear in the quote. Currently, only bold, italic, underline, strikethrough, spoiler, custom_emoji, and date_time entities are kept in quotes. */
-    position: number; /** Approximate quote position in the original message in UTF-16 code units as specified by the sender */
+    rich_texts?: ReadonlyArray<RichText>; /** Optional. Rich text of the quote if it was chosen from a rich message. May contain only plain text, RichTextBold, RichTextItalic, RichTextUnderline, RichTextStrikethrough, RichTextSpoiler, RichTextSubscript, RichTextSuperscript, RichTextDateTime, RichTextCustomEmoji, RichTextMathematicalExpression, and arrays of them. */
+    position: number; /** Approximate quote position in the original message in UTF-16 code units as specified by the sender. For quotes from rich messages, it is the position in the text formed by joining plain texts of all quotable texts of the message, separated by line feeds. */
     is_manual?: true; /** Optional. True, if the quote was chosen manually by the message sender. Otherwise, the quote was added automatically by the server. */
   }>;
 
@@ -346,6 +368,7 @@ export namespace Telegram {
     video?: Video; /** Optional. Message is a video, information about the video */
     video_note?: VideoNote; /** Optional. Message is a video note, information about the video message */
     voice?: Voice; /** Optional. Message is a voice message, information about the file */
+    widget?: Widget; /** Optional. Message is an HTML widget, information about the widget */
     has_media_spoiler?: true; /** Optional. True, if the message media is covered by a spoiler animation */
     checklist?: Checklist; /** Optional. Message is a checklist */
     contact?: Contact; /** Optional. Message is a shared contact, information about the contact */
@@ -364,20 +387,24 @@ export namespace Telegram {
    */
   export type ReplyParameters = Readonly<{
     message_id?: number; /** Optional. Identifier of the message that will be replied to in the current chat, or in the chat chat_id if it is specified. Required if ephemeral_message_id isn't specified. */
-    chat_id?: number | string; /** Optional. If the message to be replied to is from a different chat, unique identifier for the chat or username of the bot, supergroup or channel in the format @username. Not supported for messages sent on behalf of a business account, messages from channel direct messages chats and ephemeral messages. */
+    chat_id?: number | string; /** Optional. If the message to be replied to is from a different chat, unique identifier for the chat or username of the bot, supergroup, or channel in the format @username. Not supported for messages sent on behalf of a business account, messages from channel direct messages chats and ephemeral messages. */
     ephemeral_message_id?: number; /** Optional. Identifier of the incoming ephemeral message that will be replied to in the current chat. A reply to an ephemeral message must itself be an ephemeral message. An ephemeral message may only be replied to within 15 seconds of being sent. Required if message_id isn't specified. */
     allow_sending_without_reply?: boolean; /** Optional. Pass True if the message should be sent even if the specified message to be replied to is not found. Always False for replies in another chat or forum topic, and sent ephemeral messages. Always True for messages sent on behalf of a business account. */
     quote?: string; /** Optional. Quoted part of the message to be replied to; 0-1024 characters after entities parsing. The quote must be an exact substring of the message to be replied to, including bold, italic, underline, strikethrough, spoiler, custom_emoji, and date_time entities. The message will fail to send if the quote isn't found in the original message. Ignored for ephemeral messages. */
     quote_parse_mode?: string; /** Optional. Mode for parsing entities in the quote. See formatting options for more details. */
     quote_entities?: ReadonlyArray<MessageEntity>; /** Optional. A JSON-serialized list of special entities that appear in the quote. It can be specified instead of quote_parse_mode. */
-    quote_position?: number; /** Optional. Position of the quote in the original message in UTF-16 code units */
+    quote_rich_texts?: ReadonlyArray<RichText>; /** Optional. A JSON-serialized list of quoted parts of the rich message to be replied to. Must contain one element for each quoted text of the message in the order of their appearance. Each of the following is a separate quoted text: the text of a paragraph, a heading, a preformatted block, a footer, or a mathematical expression; the text and the credit of a block quotation or a pull quotation; the summary of a details block; the caption and each cell of a table; the text and the credit of a caption of a media block, a collage, a slideshow, or a map. Texts of blocks nested in lists, block quotations, details, collages, and slideshows are separate quoted texts too. The first and the last elements can contain only a part of the corresponding text; all other elements must contain the whole text. Formatting of the quoted parts must be kept, and rich texts must be nested in the same way as in the message received from the server. Mathematical expressions must be quoted entirely. Buttons in RichBlockButtons, anchors and dividers can't be quoted. Up to 32 quoted texts with a total length of up to 1024 characters can be specified. Only plain text, RichTextBold, RichTextItalic, RichTextUnderline, RichTextStrikethrough, RichTextSpoiler, RichTextSubscript, RichTextSuperscript, RichTextDateTime, RichTextCustomEmoji, RichTextMathematicalExpression, and arrays of them are kept in the quote; other rich text types are replaced with their text. If non-empty, then quote, quote_parse_mode and quote_entities are ignored. */
+    quote_position?: number; /** Optional. Position of the quote in the original message in UTF-16 code units. For quotes from rich messages, it is the position in the text formed by joining plain texts of all quotable texts of the message, separated by line feeds. */
     checklist_task_id?: number; /** Optional. Identifier of the specific checklist task to be replied to */
     poll_option_id?: string; /** Optional. Persistent identifier of the specific poll option to be replied to */
   }>;
 
+  /**
+   * Describes the parameters of an ephemeral message to be sent.
+   */
   export type EphemeralMessageParameters = Readonly<{
-    receiver_user_id: number; /** Identifier of the user who will receive the message. It is not guaranteed that the user will receive the message, especially if they are offline. See here for more details. */
-    callback_query_id?: string; /** Optional. Identifier of the callback query which triggered the message, if any */
+    receiver_user_id?: number; /** Optional. Identifier of the user who will receive the message; required unless the message is sent as an ephemeral reply to a callback query. If omitted, then the parameter chat_id of the method is ignored. If specified together with callback_query_id, then it must be the identifier of the user who pressed the button. Must be omitted for messages sent in chats where the bot isn't a member, unless the message is a reply to an ephemeral message. It is not guaranteed that the user will receive the message, especially if they are offline. See here for more details. */
+    callback_query_id?: string; /** Optional. Identifier of the callback query which triggered the message, if any. If specified and receiver_user_id is omitted, then the message is sent as an ephemeral reply to the callback query and will be shown only to the user who pressed the button. Ephemeral replies can't be sent to callback queries from messages in channel direct messages chats. The bot must still answer the callback query using answerCallbackQuery. */
     replace_callback_query_message?: boolean; /** Optional. Pass True if the ephemeral message must be shown in place of the original message. Must be False for callback queries from ephemeral messages, which must be edited using regular editEphemeralMessage… methods. */
   }>;
 
@@ -448,7 +475,7 @@ export namespace Telegram {
     thumbnail?: PhotoSize; /** Optional. Animation thumbnail as defined by the sender */
     file_name?: string; /** Optional. Original animation filename as defined by the sender */
     mime_type?: string; /** Optional. MIME type of the file as defined by the sender */
-    file_size?: number; /** Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type are safe for storing this value. */
+    file_size?: number; /** Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type is safe for storing this value. */
   }>;
 
   /**
@@ -462,7 +489,7 @@ export namespace Telegram {
     title?: string; /** Optional. Title of the audio as defined by the sender or by audio tags */
     file_name?: string; /** Optional. Original filename as defined by the sender */
     mime_type?: string; /** Optional. MIME type of the file as defined by the sender */
-    file_size?: number; /** Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type are safe for storing this value. */
+    file_size?: number; /** Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type is safe for storing this value. */
     thumbnail?: PhotoSize; /** Optional. Thumbnail of the album cover to which the music file belongs */
   }>;
 
@@ -475,7 +502,7 @@ export namespace Telegram {
     thumbnail?: PhotoSize; /** Optional. Document thumbnail as defined by the sender */
     file_name?: string; /** Optional. Original filename as defined by the sender */
     mime_type?: string; /** Optional. MIME type of the file as defined by the sender */
-    file_size?: number; /** Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type are safe for storing this value. */
+    file_size?: number; /** Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type is safe for storing this value. */
   }>;
 
   /**
@@ -483,13 +510,13 @@ export namespace Telegram {
    */
   export type LivePhoto = Readonly<{
     photo?: ReadonlyArray<PhotoSize>; /** Optional. Available sizes of the corresponding static photo */
-    file_id: string; /** Identifier for the video file which can be used to download or reuse the file */
-    file_unique_id: string; /** Unique identifier for the video file which is supposed to be the same over time and for different bots. Can't be used to download or reuse the file. */
+    file_id: string; /** Identifier for the video file, which can be used to download or reuse the file */
+    file_unique_id: string; /** Unique identifier for the video file, which is supposed to be the same over time and for different bots. Can't be used to download or reuse the file. */
     width: number; /** Video width as defined by the sender */
     height: number; /** Video height as defined by the sender */
     duration: number; /** Duration of the video in seconds as defined by the sender */
     mime_type?: string; /** Optional. MIME type of the file as defined by the sender */
-    file_size?: number; /** Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type are safe for storing this value. */
+    file_size?: number; /** Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type is safe for storing this value. */
   }>;
 
   /**
@@ -509,7 +536,7 @@ export namespace Telegram {
     width: number; /** Video width */
     height: number; /** Video height */
     codec: string; /** Codec that was used to encode the video, for example, “h264”, “h265”, or “av01” */
-    file_size?: number; /** Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type are safe for storing this value. */
+    file_size?: number; /** Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type is safe for storing this value. */
   }>;
 
   /**
@@ -527,7 +554,7 @@ export namespace Telegram {
     qualities?: ReadonlyArray<VideoQuality>; /** Optional. List of available qualities of the video */
     file_name?: string; /** Optional. Original filename as defined by the sender */
     mime_type?: string; /** Optional. MIME type of the file as defined by the sender */
-    file_size?: number; /** Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type are safe for storing this value. */
+    file_size?: number; /** Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type is safe for storing this value. */
   }>;
 
   /**
@@ -550,7 +577,19 @@ export namespace Telegram {
     file_unique_id: string; /** Unique identifier for this file, which is supposed to be the same over time and for different bots. Can't be used to download or reuse the file. */
     duration: number; /** Duration of the audio in seconds as defined by the sender */
     mime_type?: string; /** Optional. MIME type of the file as defined by the sender */
-    file_size?: number; /** Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type are safe for storing this value. */
+    file_size?: number; /** Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type is safe for storing this value. */
+  }>;
+
+  /**
+   * This object describes an HTML widget.
+   */
+  export type Widget = Readonly<{
+    id?: string; /** Optional. Unique identifier of the shared widget, which can be used to send the widget again using the method sendSharedWidget; omitted if the widget isn't shared */
+    width?: number; /** Optional. Width of the widget in logical pixels; omitted if the widget must occupy the whole width of the message bubble */
+    height?: number; /** Optional. Height of the widget in logical pixels; omitted if the height of the widget isn't fixed */
+    html: string; /** HTML code of the widget */
+    public_data?: string; /** Optional. Public data of the widget, which is available wherever the widget is shown. All messages with a shared widget have the same public data. */
+    chat_data?: string; /** Optional. Data of the widget, which is specific to the message */
   }>;
 
   /**
@@ -607,7 +646,7 @@ export namespace Telegram {
     phone_number: string; /** Contact's phone number */
     first_name: string; /** Contact's first name */
     last_name?: string; /** Optional. Contact's last name */
-    user_id?: number; /** Optional. Contact's user identifier in Telegram. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a 64-bit integer or double-precision float type are safe for storing this identifier. */
+    user_id?: number; /** Optional. Contact's user identifier in Telegram. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a 64-bit integer or double-precision float type is safe for storing this identifier. */
     vcard?: string; /** Optional. Additional data about the contact in the form of a vCard */
   }>;
 
@@ -700,8 +739,8 @@ export namespace Telegram {
     is_anonymous: boolean; /** True, if the poll is anonymous */
     type: string; /** Poll type, currently can be “regular” or “quiz” */
     allows_multiple_answers: boolean; /** True, if the poll allows multiple answers */
-    allows_revoting: boolean; /** True, if the poll allows to change the chosen answer options */
-    members_only: boolean; /** True if voting is limited to users who have been members of the chat where the poll was originally sent for more than 24 hours */
+    allows_revoting: boolean; /** True, if the poll allows changing the chosen answer options */
+    members_only: boolean; /** True, if voting is limited to users who have been members of the chat where the poll was originally sent for more than 24 hours */
     country_codes?: ReadonlyArray<string>; /** Optional. A list of two-letter ISO 3166-1 alpha-2 country codes indicating the countries from which users can vote in the poll. The country code “FT” is used for users with anonymous numbers. If omitted, then users from any country can participate in the poll. */
     correct_option_ids?: ReadonlyArray<number>; /** Optional. Array of 0-based identifiers of the correct answer options. Available only for polls in quiz mode which are closed or were sent (not forwarded) by the bot or to the private chat with the bot. */
     explanation?: string; /** Optional. Text that is shown when a user chooses an incorrect answer or taps on the lamp icon in a quiz-style poll, 0-200 characters */
@@ -767,7 +806,7 @@ export namespace Telegram {
     longitude: number; /** Longitude as defined by the sender */
     horizontal_accuracy?: number; /** Optional. The radius of uncertainty for the location, measured in meters; 0-1500 */
     live_period?: number; /** Optional. Time relative to the message sending date, during which the location can be updated; in seconds. For active live locations only. */
-    heading?: number; /** Optional. The direction in which user is moving, in degrees; 1-360. For active live locations only. */
+    heading?: number; /** Optional. The direction in which the user is moving, in degrees; 1-360. For active live locations only. */
     proximity_alert_radius?: number; /** Optional. The maximum distance for proximity alerts about approaching another chat member, in meters. For sent live locations only. */
   }>;
 
@@ -820,7 +859,7 @@ export namespace Telegram {
    */
   export type ManagedBotUpdated = Readonly<{
     user: User; /** User that created the bot */
-    bot: User; /** Information about the bot. Token of the bot can be fetched using the method getManagedBotToken. */
+    bot: User; /** Information about the bot. The token of the bot can be fetched using the method getManagedBotToken. */
   }>;
 
   /**
@@ -1016,12 +1055,12 @@ export namespace Telegram {
   export type ForumTopicReopened = unknown;
 
   /**
-   * This object represents a service message about General forum topic hidden in the chat. Currently holds no information.
+   * This object represents a service message about the General forum topic hidden in the chat. Currently holds no information.
    */
   export type GeneralForumTopicHidden = unknown;
 
   /**
-   * This object represents a service message about General forum topic unhidden in the chat. Currently holds no information.
+   * This object represents a service message about the General forum topic unhidden in the chat. Currently holds no information.
    */
   export type GeneralForumTopicUnhidden = unknown;
 
@@ -1049,19 +1088,20 @@ export namespace Telegram {
    */
   export type ChatShared = Readonly<{
     request_id: number; /** Identifier of the request */
-    chat_id: number; /** Identifier of the shared chat. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a 64-bit integer or double-precision float type are safe for storing this identifier. The bot may not have access to the chat and could be unable to use this identifier, unless the chat is already known to the bot by some other means. */
+    chat_id: number; /** Identifier of the shared chat. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a 64-bit integer or double-precision float type is safe for storing this identifier. The bot may not have access to the chat and could be unable to use this identifier, unless the chat is already known to the bot by some other means. */
     title?: string; /** Optional. Title of the chat, if the title was requested by the bot */
     username?: string; /** Optional. Username of the chat, if the username was requested by the bot and available */
     photo?: ReadonlyArray<PhotoSize>; /** Optional. Available sizes of the chat photo, if the photo was requested by the bot */
   }>;
 
   /**
-   * This object represents a service message about a user allowing a bot to write messages after adding it to the attachment menu, launching a Web App from a link, or accepting an explicit request from a Web App sent by the method requestWriteAccess.
+   * This object represents a service message about a user allowing a bot to write messages after adding it to the attachment menu, launching a Web App from a link, or accepting an explicit request from a Web App sent by the method requestWriteAccess, or about a user being invited to the private chat with the bot by the owner of the bot.
    */
   export type WriteAccessAllowed = Readonly<{
     from_request?: boolean; /** Optional. True, if the access was granted after the user accepted an explicit request from a Web App sent by the method requestWriteAccess */
     web_app_name?: string; /** Optional. Name of the Web App, if the access was granted when the Web App was launched from a link */
     from_attachment_menu?: boolean; /** Optional. True, if the access was granted when the bot was added to the attachment or side menu */
+    inviter?: User; /** Optional. The owner of the bot, if the access was granted when the owner invited the user to the private chat with the bot. Bot owners can invite up to 10 users at once by pressing the link https://t.me/botinvite/<bot_username>. */
   }>;
 
   /**
@@ -1149,6 +1189,21 @@ export namespace Telegram {
   }>;
 
   /**
+   * Describes a service message about the sender of the message using a link of the other user, which allows sending messages to the user without paying Telegram Stars. Currently holds no information.
+   */
+  export type PaidMessagesWaived = unknown;
+
+  /**
+   * Describes a service message about a transfer with a TON wallet.
+   */
+  export type TonWalletTransfer = Readonly<{
+    transaction_id: string; /** Unique identifier of the transaction; may be empty if the transfer hasn't been sent yet */
+    peer_address: string; /** Address of the transfer peer in the TON blockchain */
+    amount: string; /** The amount of transferred cryptocurrency, in the smallest units of the cryptocurrency, as a decimal number; negative for outgoing transfers */
+    comment?: string; /** Optional. Comment added to the transfer; omitted if the comment is encrypted */
+  }>;
+
+  /**
    * This object represents a service message about the creation of a scheduled giveaway.
    */
   export type GiveawayCreated = Readonly<{
@@ -1161,10 +1216,10 @@ export namespace Telegram {
   export type Giveaway = Readonly<{
     chats: ReadonlyArray<Chat>; /** The list of chats which the user must join to participate in the giveaway */
     winners_selection_date: number; /** Point in time (Unix timestamp) when winners of the giveaway will be selected */
-    winner_count: number; /** The number of users which are supposed to be selected as winners of the giveaway */
+    winner_count: number; /** The number of users who are supposed to be selected as winners of the giveaway */
     only_new_members?: true; /** Optional. True, if only users who join the chats after the giveaway started should be eligible to win */
     has_public_winners?: true; /** Optional. True, if the list of giveaway winners will be visible to everyone */
-    prize_description?: string; /** Optional. Description of additional giveaway prize */
+    prize_description?: string; /** Optional. Description of an additional giveaway prize */
     country_codes?: ReadonlyArray<string>; /** Optional. A list of two-letter ISO 3166-1 alpha-2 country codes indicating the countries from which eligible users for the giveaway must come. If empty, then all users can participate in the giveaway. Users with a phone number that was bought on Fragment can always participate in giveaways. */
     prize_star_count?: number; /** Optional. The number of Telegram Stars to be split between giveaway winners; for Telegram Star giveaways only */
     premium_subscription_month_count?: number; /** Optional. The number of months the Telegram Premium subscription won from the giveaway will be active for; for Telegram Premium giveaways only */
@@ -1185,7 +1240,7 @@ export namespace Telegram {
     unclaimed_prize_count?: number; /** Optional. Number of undistributed prizes */
     only_new_members?: true; /** Optional. True, if only users who had joined the chats after the giveaway started were eligible to win */
     was_refunded?: true; /** Optional. True, if the giveaway was canceled because the payment for it was refunded */
-    prize_description?: string; /** Optional. Description of additional giveaway prize */
+    prize_description?: string; /** Optional. Description of an additional giveaway prize */
   }>;
 
   /**
@@ -1231,19 +1286,19 @@ export namespace Telegram {
    */
   export type SuggestedPostParameters = Readonly<{
     price?: SuggestedPostPrice; /** Optional. Proposed price for the post. If the field is omitted, then the post is unpaid. */
-    send_date?: number; /** Optional. Proposed send date of the post. If specified, then the date must be between 300 second and 2678400 seconds (30 days) in the future. If the field is omitted, then the post can be published at any time within 30 days at the sole discretion of the user who approves it. */
+    send_date?: number; /** Optional. Proposed send date of the post. If specified, then the date must be between 300 seconds and 2678400 seconds (30 days) in the future. If the field is omitted, then the post can be published at any time within 30 days at the sole discretion of the user who approves it. */
   }>;
 
   /**
    * Describes a topic of a direct messages chat.
    */
   export type DirectMessagesTopic = Readonly<{
-    topic_id: number; /** Unique identifier of the topic. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a 64-bit integer or double-precision float type are safe for storing this identifier. */
+    topic_id: number; /** Unique identifier of the topic. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a 64-bit integer or double-precision float type is safe for storing this identifier. */
     user?: User; /** Optional. Information about the user that created the topic. Currently, it is always present. */
   }>;
 
   /**
-   * This object represent a user's profile pictures.
+   * This object represents a user's profile pictures.
    */
   export type UserProfilePhotos = Readonly<{
     total_count: number; /** Total number of profile pictures the target user has */
@@ -1264,7 +1319,7 @@ export namespace Telegram {
   export type File = Readonly<{
     file_id: string; /** Identifier for this file, which can be used to download or reuse the file */
     file_unique_id: string; /** Unique identifier for this file, which is supposed to be the same over time and for different bots. Can't be used to download or reuse the file. */
-    file_size?: number; /** Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type are safe for storing this value. */
+    file_size?: number; /** Optional. File size in bytes. It can be bigger than 2^31 and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type is safe for storing this value. */
     file_path?: string; /** Optional. File path. Use https://api.telegram.org/file/bot<token>/<file_path> to get the file. */
   }>;
 
@@ -1284,7 +1339,7 @@ export namespace Telegram {
     resize_keyboard?: boolean; /** Optional. Requests clients to resize the keyboard vertically for optimal fit (e.g., make the keyboard smaller if there are just two rows of buttons). Defaults to False, in which case the custom keyboard is always of the same height as the app's standard keyboard. */
     one_time_keyboard?: boolean; /** Optional. Requests clients to hide the keyboard as soon as it's been used. The keyboard will still be available, but clients will automatically display the usual letter-keyboard in the chat - the user can press a special button in the input field to see the custom keyboard again. Defaults to False. */
     input_field_placeholder?: string; /** Optional. The placeholder to be shown in the input field when the keyboard is active; 1-64 characters */
-    selective?: boolean; /** Optional. Use this parameter if you want to show the keyboard to specific users only. Targets: 1) users that are @mentioned in the text of the Message object; 2) if the bot's message is a reply to a message in the same chat and forum topic, sender of the original message.Example: A user requests to change the bot's language, bot replies to the request with a keyboard to select the new language. Other users in the group don't see the keyboard. */
+    selective?: boolean; /** Optional. Use this parameter if you want to show the keyboard to specific users only. Targets: 1) users that are @mentioned in the text of the Message object; 2) if the bot's message is a reply to a message in the same chat and forum topic, sender of the original message.Example: A user requests to change the bot's language, and the bot replies to the request with a keyboard to select the new language. Other users in the group don't see the keyboard. */
     force_reply?: boolean; /** Optional. Pass True if the reply interface must be shown to the user, as if they had manually selected the bot's message and tapped 'Reply' */
   }>;
 
@@ -1297,7 +1352,7 @@ export namespace Telegram {
     style?: string; /** Optional. Style of the button. Must be one of “danger” (red), “success” (green) or “primary” (blue). If omitted, then an app-specific style is used. */
     request_users?: KeyboardButtonRequestUsers; /** Optional. If specified, pressing the button will open a list of suitable users. Identifiers of selected users will be sent to the bot in a “users_shared” service message. Available in private chats only. */
     request_chat?: KeyboardButtonRequestChat; /** Optional. If specified, pressing the button will open a list of suitable chats. Tapping on a chat will send its identifier to the bot in a “chat_shared” service message. Available in private chats only. */
-    request_managed_bot?: KeyboardButtonRequestManagedBot; /** Optional. If specified, pressing the button will ask the user to create and share a bot that will be managed by the current bot. Available for bots that enabled management of other bots in the @BotFather Mini App. Available in private chats only. */
+    request_managed_bot?: KeyboardButtonRequestManagedBot; /** Optional. If specified, pressing the button will ask the user to create and share a bot that will be managed by the current bot. Available for bots that enabled management of other bots in the @BotFather Mini App or using the parameter can_manage_bots of the method setMySettings. Available in private chats only. */
     request_contact?: boolean; /** Optional. If True, the user's phone number will be sent as a contact when the button is pressed. Available in private chats only. */
     request_location?: boolean; /** Optional. If True, the user's current location will be sent when the button is pressed. Available in private chats only. */
     request_poll?: KeyboardButtonPollType; /** Optional. If specified, the user will be asked to create a poll and send it to the bot when the button is pressed. Available in private chats only. */
@@ -1318,7 +1373,7 @@ export namespace Telegram {
   }>;
 
   /**
-   * This object defines the criteria used to request a suitable chat. Information about the selected chat will be shared with the bot when the corresponding button is pressed. The bot will be granted requested rights in the chat if appropriate. More about requesting chats ».
+   * This object defines the criteria used to request a suitable chat. Information about the selected chat will be shared with the bot when the corresponding button is pressed. The bot will be granted the requested rights in the chat if appropriate. More about requesting chats ».
    */
   export type KeyboardButtonRequestChat = Readonly<{
     request_id: number; /** Signed 32-bit identifier of the request, which will be received back in the ChatShared object. Must be unique within the message. */
@@ -1340,11 +1395,11 @@ export namespace Telegram {
   export type KeyboardButtonRequestManagedBot = Readonly<{
     request_id: number; /** Signed 32-bit identifier of the request. Must be unique within the message. */
     suggested_name?: string; /** Optional. Suggested name for the bot */
-    suggested_username?: string; /** Optional. Suggested username for the bot */
+    suggested_username?: string; /** Optional. Suggested username for the bot. The username must end with “bot”. If the user creating the bot has a Telegram Premium subscription, then the username can also end with “agent”, “ai”, “app”, “game”, or “gay”; in this case, the username will be assigned to the bot as a secondary username, and a regular username ending with “bot” will be assigned to the bot automatically. */
   }>;
 
   /**
-   * This object represents type of a poll, which is allowed to be created and sent when the corresponding button is pressed.
+   * This object represents the type of a poll, which is allowed to be created and sent when the corresponding button is pressed.
    */
   export type KeyboardButtonPollType = Readonly<{
     type?: string; /** Optional. If quiz is passed, the user will be allowed to create only polls in the quiz mode. If regular is passed, only regular polls will be allowed. Otherwise, the user will be allowed to create a poll of any type. */
@@ -1354,8 +1409,8 @@ export namespace Telegram {
    * Upon receiving a message with this object, Telegram clients will remove the current custom keyboard and display the default letter-keyboard. By default, custom keyboards are displayed until a new keyboard is sent by a bot. An exception is made for one-time keyboards that are hidden immediately after the user presses a button (see ReplyKeyboardMarkup). Not supported in channels and for messages sent on behalf of a business account.
    */
   export type ReplyKeyboardRemove = Readonly<{
-    remove_keyboard: true; /** Requests clients to remove the custom keyboard (user will not be able to summon this keyboard; if you want to hide the keyboard from sight but keep it accessible, use one_time_keyboard in ReplyKeyboardMarkup) */
-    selective?: boolean; /** Optional. Use this parameter if you want to remove the keyboard for specific users only. Targets: 1) users that are @mentioned in the text of the Message object; 2) if the bot's message is a reply to a message in the same chat and forum topic, sender of the original message.Example: A user votes in a poll, bot returns confirmation message in reply to the vote and removes the keyboard for that user, while still showing the keyboard with poll options to users who haven't voted yet. */
+    remove_keyboard: true; /** Requests clients to remove the custom keyboard (the user will not be able to summon this keyboard; if you want to hide the keyboard from sight but keep it accessible, use one_time_keyboard in ReplyKeyboardMarkup) */
+    selective?: boolean; /** Optional. Use this parameter if you want to remove the keyboard for specific users only. Targets: 1) users that are @mentioned in the text of the Message object; 2) if the bot's message is a reply to a message in the same chat and forum topic, sender of the original message.Example: A user votes in a poll, and the bot returns a confirmation message in reply to the vote and removes the keyboard for that user, while still showing the keyboard with poll options to users who haven't voted yet. */
   }>;
 
   /**
@@ -1375,14 +1430,14 @@ export namespace Telegram {
     style?: string; /** Optional. Style of the button. Must be one of “danger” (red), “success” (green) or “primary” (blue). If omitted, then an app-specific style is used. */
     url?: string; /** Optional. HTTP or tg:// URL to be opened when the button is pressed. Links tg://user?id=<user_id> can be used to mention a user by their identifier without using a username, if this is allowed by their privacy settings. */
     callback_data?: string; /** Optional. Data to be sent in a callback query to the bot when the button is pressed, 1-64 bytes */
-    web_app?: WebAppInfo; /** Optional. Description of the Web App that will be launched when the user presses the button. The Web App will be able to send an arbitrary message on behalf of the user using the method answerWebAppQuery. Available only in private chats between a user and the bot. Not supported for messages sent on behalf of a business account. */
+    web_app?: WebAppInfo; /** Optional. Description of the Web App that will be launched when the user presses the button. The Web App will be able to send an arbitrary message on behalf of the user using the method answerWebAppQuery. Available only in private chats between a user and the bot. Not supported for messages sent on behalf of a business account and ephemeral messages. */
     login_url?: LoginUrl; /** Optional. An HTTPS URL used to automatically authorize the user. Can be used as a replacement for the Telegram Login Widget. Not supported for ephemeral messages. */
     switch_inline_query?: string; /** Optional. If set, pressing the button will prompt the user to select one of their chats, open that chat and insert the bot's username and the specified inline query in the input field. May be empty, in which case just the bot's username will be inserted. Not supported for messages sent in channel direct messages chats and on behalf of a business account. */
     switch_inline_query_current_chat?: string; /** Optional. If set, pressing the button will insert the bot's username and the specified inline query in the current chat's input field. May be empty, in which case only the bot's username will be inserted.This offers a quick way for the user to open your bot in inline mode in the same chat - good for selecting something from multiple options. Not supported in channels and for messages sent in channel direct messages chats and on behalf of a business account. */
     switch_inline_query_chosen_chat?: SwitchInlineQueryChosenChat; /** Optional. If set, pressing the button will prompt the user to select one of their chats of the specified type, open that chat and insert the bot's username and the specified inline query in the input field. Not supported for messages sent in channel direct messages chats and on behalf of a business account. */
     copy_text?: CopyTextButton; /** Optional. Description of the button that copies the specified text to the clipboard */
     callback_game?: CallbackGame; /** Optional. Description of the game that will be launched when the user presses the button.NOTE: This type of button must always be the first button in the first row. */
-    pay?: boolean; /** Optional. Specify True, to send a Pay button. Substrings “” and “XTR” in the buttons's text will be replaced with a Telegram Star icon.NOTE: This type of button must always be the first button in the first row and can only be used in invoice messages. */
+    pay?: boolean; /** Optional. Specify True to send a Pay button. Substrings “” and “XTR” in the button's text will be replaced with a Telegram Star icon.NOTE: This type of button must always be the first button in the first row and can only be used in invoice messages. */
     disabled?: DisabledButton; /** Optional. If set, then the button is disabled and does nothing */
   }>;
 
@@ -1420,20 +1475,88 @@ export namespace Telegram {
   export type DisabledButton = unknown;
 
   /**
-   * This object represents an incoming callback query from a callback button in an inline keyboard. If the button that originated the query was attached to a message sent by the bot, the field message will be present. If the button was attached to a message sent via the bot (in inline mode), the field inline_message_id will be present. Exactly one of the fields data or game_short_name will be present.
+   * This object represents an incoming callback query from a callback button in an inline keyboard or in a rich message. If the button that originated the query belongs to a message sent by the bot, the field message will be present, unless the field inline_message_id is used instead as specified by the parameter callback_query_mode of the method setMySettings. If the button belongs to a message sent via the bot (in inline mode), the field inline_message_id will be present. Exactly one of the fields data or game_short_name will be present.
    */
   export type CallbackQuery = Readonly<{
     id: string; /** Unique identifier for this query */
     from: User; /** Sender */
     message?: MaybeInaccessibleMessage; /** Optional. Message sent by the bot with the callback button that originated the query */
-    inline_message_id?: string; /** Optional. Identifier of the message sent via the bot in inline mode, that originated the query */
+    inline_message_id?: string; /** Optional. Identifier of the message sent via the bot in inline mode, that originated the query. Can also be present for messages sent by the bot, depending on the parameter callback_query_mode of the method setMySettings. */
     chat_instance: string; /** Global identifier, uniquely corresponding to the chat to which the message with the callback button was sent. Useful for high scores in games. */
-    data?: string; /** Optional. Data associated with the callback button. Be aware that the message originated the query can contain no callback buttons with this data. */
+    data?: string; /** Optional. Data associated with the callback button. Be aware that the message that originated the query can contain no callback buttons with this data. */
     game_short_name?: string; /** Optional. Short name of a Game to be returned, serves as the unique identifier for the game */
   }>;
 
   /**
-   * Upon receiving a message with this object, Telegram clients will display a reply interface to the user (act as if the user has selected the bot's message and tapped 'Reply'). This can be extremely useful if you want to create user-friendly step-by-step interfaces without having to sacrifice privacy mode. Not supported in channels and for messages sent on behalf of a user account.
+   * This object describes the type of a query from a widget. Currently, it can be one of
+   */
+  export type WidgetQueryType = WidgetQueryTypeData | WidgetQueryTypeSignData | WidgetQueryTypeSentTransaction;
+
+  /**
+   * The query contains data for the bot.
+   */
+  export type WidgetQueryTypeData = Readonly<{
+    type: string; /** Type of the query, always “data” */
+    wallet_card?: TonWalletCard; /** Optional. TON wallet card of the user who sent the query, if it was sent to the bot along with the query */
+  }>;
+
+  /**
+   * The query contains data signed by a TON wallet of the user who sent the query. The data is signed for the domain bot<bot_id>, where <bot_id> is the identifier of the bot.
+   */
+  export type WidgetQueryTypeSignData = Readonly<{
+    type: string; /** Type of the query, always “sign_data” */
+    wallet: WidgetQueryWallet; /** The wallet that signed the data */
+    sign_data: string; /** JSON-serialized signed data */
+  }>;
+
+  /**
+   * The query notifies the bot about a transaction sent from a TON wallet of the user who sent the query.
+   */
+  export type WidgetQueryTypeSentTransaction = Readonly<{
+    type: string; /** Type of the query, always “sent_transaction” */
+    wallet: WidgetQueryWallet; /** The wallet from which the transaction was sent */
+    msg_hash: string; /** Value of msg_hash of the transaction */
+  }>;
+
+  /**
+   * This object describes a TON wallet of the user, which is used in a query from a widget.
+   */
+  export type WidgetQueryWallet = Readonly<{
+    address: string; /** Address of the wallet */
+    amount: string; /** Balance of the wallet, in the smallest units of the cryptocurrency, as a decimal number */
+    public_key?: string; /** Optional. Hex-encoded public key of the wallet; omitted if unknown */
+    state_init?: string; /** Optional. Base64-encoded serialized StateInit of the wallet contract; omitted if and only if public_key is omitted */
+  }>;
+
+  /**
+   * This object represents an incoming query from a widget in a message sent by the bot or via the bot. Use answerWidgetQuery to answer the query. Each user can send at most 5 queries per 5 seconds to the bot from all its widgets.
+   */
+  export type WidgetQuery = Readonly<{
+    id: string; /** Unique identifier for this query */
+    from: User; /** Sender */
+    chat?: Chat; /** Optional. Chat with the message containing the widget; omitted if the widget is in an inline message */
+    message_id?: number; /** Optional. Identifier of the message containing the widget; omitted if the widget is in an inline message */
+    inline_message_id?: string; /** Optional. Identifier of the inline message containing the widget */
+    chat_instance: string; /** Global identifier, uniquely corresponding to the chat to which the message with the widget was sent */
+    chat_type?: string; /** Optional. For widgets in inline messages, type of the chat to which the message was sent. Can be either “sender” for a private chat with the inline query sender, “private”, “group”, “supergroup”, or “channel”. */
+    type: WidgetQueryType; /** Type of the query */
+    data: string; /** Data of the query, 1-64 bytes */
+    widget_id?: string; /** Optional. Unique identifier of the shared widget, which sent the query; omitted if the widget isn't shared */
+  }>;
+
+  /**
+   * This object represents an incoming query from a forwarded message with a shared widget created by the bot. Use answerWidgetQuery to answer the query. Each user can send at most 5 queries per 5 seconds to the bot from all its widgets.
+   */
+  export type SharedWidgetQuery = Readonly<{
+    id: string; /** Unique identifier for this query */
+    from: User; /** Sender */
+    type: WidgetQueryType; /** Type of the query */
+    data: string; /** Data of the query, 1-64 bytes */
+    widget_id: string; /** Unique identifier of the shared widget, which sent the query */
+  }>;
+
+  /**
+   * Upon receiving a message with this object, Telegram clients will display a reply interface to the user (act as if the user has selected the bot's message and tapped 'Reply'). This can be extremely useful if you want to create user-friendly step-by-step interfaces without having to sacrifice privacy mode. Not supported in channels and for messages sent on behalf of a business account.
    */
   export type ForceReply = Readonly<{
     force_reply: true; /** Shows reply interface to the user, as if they had manually selected the bot's message and tapped 'Reply' */
@@ -1445,7 +1568,7 @@ export namespace Telegram {
    * Represents a community (a group of chats).
    */
   export type Community = Readonly<{
-    id: number; /** Unique identifier for this community. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type are safe for storing this identifier. */
+    id: number; /** Unique identifier for this community. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type is safe for storing this identifier. */
     name: string; /** Name of the community */
   }>;
 
@@ -1469,7 +1592,7 @@ export namespace Telegram {
     is_primary: boolean; /** True, if the link is primary */
     is_revoked: boolean; /** True, if the link is revoked */
     name?: string; /** Optional. Invite link name */
-    expire_date?: number; /** Optional. Point in time (Unix timestamp) when the link will expire or has been expired */
+    expire_date?: number; /** Optional. Point in time (Unix timestamp) when the link will expire or has expired */
     member_limit?: number; /** Optional. The maximum number of users that can be members of the chat simultaneously after joining the chat via this invite link; 1-99999 */
     pending_join_request_count?: number; /** Optional. Number of pending join requests created using this link */
     subscription_period?: number; /** Optional. The number of seconds the subscription will be active for before the next payment */
@@ -1583,7 +1706,7 @@ export namespace Telegram {
     can_send_video_notes: boolean; /** True, if the user is allowed to send video notes */
     can_send_voice_notes: boolean; /** True, if the user is allowed to send voice notes */
     can_send_polls: boolean; /** True, if the user is allowed to send polls and checklists */
-    can_send_other_messages: boolean; /** True, if the user is allowed to send animations, games, stickers and use inline bots */
+    can_send_other_messages: boolean; /** True, if the user is allowed to send animations, games, stickers, widgets and use inline bots */
     can_add_web_page_previews: boolean; /** True, if the user is allowed to add web page previews to their messages */
     can_react_to_messages: boolean; /** True, if the user is allowed to react to messages */
     can_edit_tag: boolean; /** True, if the user is allowed to edit their own tag */
@@ -1617,7 +1740,7 @@ export namespace Telegram {
   export type ChatJoinRequest = Readonly<{
     chat: Chat; /** Chat to which the request was sent */
     from: User; /** User that sent the join request */
-    user_chat_id: number; /** Identifier of a private chat with the user who sent the join request. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a 64-bit integer or double-precision float type are safe for storing this identifier. The bot can use this identifier for 5 minutes to send messages until the join request is processed, assuming no other administrator contacted the user. */
+    user_chat_id: number; /** Identifier of a private chat with the user who sent the join request. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a 64-bit integer or double-precision float type is safe for storing this identifier. The bot can use this identifier for 5 minutes to send messages until the join request is processed, assuming no other administrator contacted the user. */
     date: number; /** Date the request was sent in Unix time */
     bio?: string; /** Optional. Bio of the user */
     invite_link?: ChatInviteLink; /** Optional. Chat invite link that was used by the user to send the join request */
@@ -1636,7 +1759,7 @@ export namespace Telegram {
     can_send_video_notes?: boolean; /** Optional. True, if the user is allowed to send video notes */
     can_send_voice_notes?: boolean; /** Optional. True, if the user is allowed to send voice notes */
     can_send_polls?: boolean; /** Optional. True, if the user is allowed to send polls and checklists */
-    can_send_other_messages?: boolean; /** Optional. True, if the user is allowed to send animations, games, stickers and use inline bots */
+    can_send_other_messages?: boolean; /** Optional. True, if the user is allowed to send animations, games, stickers, widgets and use inline bots */
     can_add_web_page_previews?: boolean; /** Optional. True, if the user is allowed to add web page previews to their messages */
     can_react_to_messages?: boolean; /** Optional. True, if the user is allowed to react to messages. If omitted, defaults to the value of can_send_messages. */
     can_edit_tag?: boolean; /** Optional. True, if the user is allowed to edit their own tag. If omitted, defaults to the value of can_pin_messages. */
@@ -1689,25 +1812,123 @@ export namespace Telegram {
   }>;
 
   /**
-   * This object describes the rating of a user based on their Telegram Star spendings.
+   * This object describes the rating of a user based on their Telegram Star spending.
    */
   export type UserRating = Readonly<{
-    level: number; /** Current level of the user, indicating their reliability when purchasing digital goods and services. A higher level suggests a more trustworthy customer; a negative level is likely reason for concern. */
+    level: number; /** Current level of the user, indicating their reliability when purchasing digital goods and services. A higher level suggests a more trustworthy customer; a negative level is likely a reason for concern. */
     rating: number; /** Numerical value of the user's rating; the higher the rating, the better */
     current_level_rating: number; /** The rating value required to get the current level */
     next_level_rating?: number; /** Optional. The rating value required to get to the next level; omitted if the maximum level was reached */
   }>;
 
   /**
-   * Describes the position of a clickable area within a story.
+   * Describes the position of a rectangle area on a story media or a TON wallet card.
    */
-  export type StoryAreaPosition = Readonly<{
-    x_percentage: number; /** The abscissa of the area's center, as a percentage of the media width */
-    y_percentage: number; /** The ordinate of the area's center, as a percentage of the media height */
-    width_percentage: number; /** The width of the area's rectangle, as a percentage of the media width */
-    height_percentage: number; /** The height of the area's rectangle, as a percentage of the media height */
+  export type AreaPosition = Readonly<{
+    x_percentage: number; /** The abscissa of the area's center, as a percentage of the media or the card width */
+    y_percentage: number; /** The ordinate of the area's center, as a percentage of the media or the card height */
+    width_percentage: number; /** The width of the area's rectangle, as a percentage of the media or the card width */
+    height_percentage: number; /** The height of the area's rectangle, as a percentage of the media or the card height */
     rotation_angle: number; /** The clockwise rotation angle of the rectangle, in degrees; 0-360 */
-    corner_radius_percentage: number; /** The radius of the rectangle corner rounding, as a percentage of the media width */
+    corner_radius_percentage: number; /** The radius of the rectangle corner rounding, as a percentage of the media or the card width */
+  }>;
+
+  /**
+   * This object represents an NFT in the TON blockchain.
+   */
+  export type TonNft = Readonly<{
+    address: string; /** Address of the NFT */
+    collection_address?: string; /** Optional. Address of the collection to which the NFT belongs; omitted if unknown */
+    index: string; /** Index of the NFT among all NFTs from the collection as a decimal number */
+    name: string; /** Name of the NFT */
+    description: string; /** Description of the NFT */
+    attributes?: ReadonlyArray<TonNftAttribute>; /** Optional. Attributes of the NFT */
+    gift?: UniqueGift; /** Optional. The unique gift corresponding to the NFT */
+  }>;
+
+  /**
+   * This object represents an attribute of an NFT in the TON blockchain.
+   */
+  export type TonNftAttribute = Readonly<{
+    trait_type: string; /** Trait type of the attribute */
+    value: string; /** Value of the attribute */
+  }>;
+
+  /**
+   * This object describes a sticker on a TON wallet card.
+   */
+  export type TonWalletCardSticker = Readonly<{
+    position: AreaPosition; /** Position of the sticker on the card */
+    nft: TonNft; /** The NFT shown as the sticker */
+  }>;
+
+  /**
+   * This object describes a TON wallet card, which is shown on the profile page of a user to everyone.
+   */
+  export type TonWalletCard = Readonly<{
+    address: string; /** Address of the wallet */
+    amount: string; /** Balance of the wallet, in the smallest units of the cryptocurrency, as a decimal number */
+    stickers: ReadonlyArray<TonWalletCardSticker>; /** Stickers placed on the card */
+    background_nft_address?: string; /** Optional. Address of the NFT of one of the stickers, whose colors must be used for the card background; omitted if the default background must be used */
+  }>;
+
+  /**
+   * This object describes an emoji. Currently, it can be one of
+   */
+  export type EmojiType = EmojiTypeEmoji | EmojiTypeCustomEmoji;
+
+  /**
+   * A regular emoji.
+   */
+  export type EmojiTypeEmoji = Readonly<{
+    type: string; /** Type of the emoji, always “emoji” */
+    emoji: string; /** The emoji */
+  }>;
+
+  /**
+   * A custom emoji.
+   */
+  export type EmojiTypeCustomEmoji = Readonly<{
+    type: string; /** Type of the emoji, always “custom_emoji” */
+    custom_emoji_id: string; /** Identifier of the custom emoji. Use getCustomEmojiStickers to get full information about the sticker. */
+  }>;
+
+  /**
+   * This object describes the theme of the screen for sharing a link to a user or a chat. Currently, it can be one of
+   */
+  export type ChatShareTheme = ChatShareThemeEmoji | ChatShareThemeUniqueGift;
+
+  /**
+   * The theme with emoji placed on a background.
+   */
+  export type ChatShareThemeEmoji = Readonly<{
+    type: string; /** Type of the theme, always “emoji” */
+    emojis: ReadonlyArray<EmojiType>; /** The emoji; 0-6 regular or custom emoji */
+    background_backdrop_id?: number; /** Optional. Identifier of the backdrop used as the background; omitted if the default background is used. Use getChatShareThemeBackdrops to get details about the backdrop. */
+  }>;
+
+  /**
+   * The theme based on a unique gift owned by the user or the chat.
+   */
+  export type ChatShareThemeUniqueGift = Readonly<{
+    type: string; /** Type of the theme, always “unique_gift” */
+    gift: UniqueGift; /** The gift */
+  }>;
+
+  /**
+   * This object contains a list of backdrops, which can be used as the background of a theme of the screen for sharing a link to a user or a chat.
+   */
+  export type ChatShareThemeBackdrops = Readonly<{
+    backdrops: ReadonlyArray<ChatShareThemeBackdrop>; /** The list of backdrops */
+  }>;
+
+  /**
+   * This object describes a backdrop, which can be used as the background of a theme of the screen for sharing a link to a user or a chat.
+   */
+  export type ChatShareThemeBackdrop = Readonly<{
+    id: number; /** Unique identifier of the backdrop */
+    name: string; /** Name of the backdrop */
+    colors: UniqueGiftBackdropColors; /** Colors of the backdrop */
   }>;
 
   /**
@@ -1742,7 +1963,7 @@ export namespace Telegram {
     type: string; /** Type of the area, always “suggested_reaction” */
     reaction_type: ReactionType; /** Type of the reaction */
     is_dark?: boolean; /** Optional. Pass True if the reaction area has a dark background */
-    is_flipped?: boolean; /** Optional. Pass True if reaction area corner is flipped */
+    is_flipped?: boolean; /** Optional. Pass True if the reaction area corner is flipped */
   }>;
 
   /**
@@ -1758,7 +1979,7 @@ export namespace Telegram {
    */
   export type StoryAreaTypeWeather = Readonly<{
     type: string; /** Type of the area, always “weather” */
-    temperature: number; /** Temperature, in degree Celsius */
+    temperature: number; /** Temperature, in degrees Celsius */
     emoji: string; /** Emoji representing the weather */
     background_color: number; /** A color of the area background in the ARGB format */
   }>;
@@ -1775,7 +1996,7 @@ export namespace Telegram {
    * Describes a clickable area on a story media.
    */
   export type StoryArea = Readonly<{
-    position: StoryAreaPosition; /** Position of the area */
+    position: AreaPosition; /** Position of the area */
     type: StoryAreaType; /** Type of the area */
   }>;
 
@@ -1886,7 +2107,7 @@ export namespace Telegram {
   }>;
 
   /**
-   * This object represent a list of gifts.
+   * This object represents a list of gifts.
    */
   export type Gifts = Readonly<{
     gifts: ReadonlyArray<Gift>; /** The list of gifts */
@@ -1908,7 +2129,7 @@ export namespace Telegram {
   export type UniqueGiftSymbol = Readonly<{
     name: string; /** Name of the symbol */
     sticker: Sticker; /** The sticker that represents the unique gift */
-    rarity_per_mille: number; /** The number of unique gifts that receive this model for every 1000 gifts upgraded */
+    rarity_per_mille: number; /** The number of unique gifts that receive this symbol for every 1000 gifts upgraded */
   }>;
 
   /**
@@ -1953,7 +2174,7 @@ export namespace Telegram {
     model: UniqueGiftModel; /** Model of the gift */
     symbol: UniqueGiftSymbol; /** Symbol of the gift */
     backdrop: UniqueGiftBackdrop; /** Backdrop of the gift */
-    is_premium?: true; /** Optional. True, if the original regular gift was exclusively purchaseable by Telegram Premium subscribers */
+    is_premium?: true; /** Optional. True, if the original regular gift was exclusively purchasable by Telegram Premium subscribers */
     is_burned?: true; /** Optional. True, if the gift was used to craft another gift and isn't available anymore */
     is_from_blockchain?: true; /** Optional. True, if the gift is assigned from the TON blockchain and can't be resold or transferred in Telegram */
     colors?: UniqueGiftColors; /** Optional. The color scheme that can be used by the gift's owner for the chat's name, replies to messages and link previews; for business account gifts and gifts that are currently on sale only */
@@ -2203,7 +2424,7 @@ export namespace Telegram {
    */
   export type ChatBoostSourceGiftCode = Readonly<{
     source: string; /** Source of the boost, always “gift_code” */
-    user: User; /** User for which the gift code was created */
+    user: User; /** User for whom the gift code was created */
   }>;
 
   /**
@@ -2292,7 +2513,7 @@ export namespace Telegram {
   export type BusinessConnection = Readonly<{
     id: string; /** Unique identifier of the business connection */
     user: User; /** Business account user that created the business connection */
-    user_chat_id: number; /** Identifier of a private chat with the user who created the business connection. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a 64-bit integer or double-precision float type are safe for storing this identifier. */
+    user_chat_id: number; /** Identifier of a private chat with the user who created the business connection. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a 64-bit integer or double-precision float type is safe for storing this identifier. */
     date: number; /** Date the connection was established in Unix time */
     rights?: BusinessBotRights; /** Optional. Rights of the business bot */
     is_enabled: boolean; /** True, if the connection is active */
@@ -2340,7 +2561,7 @@ export namespace Telegram {
    * Describes why a request was unsuccessful.
    */
   export type ResponseParameters = Readonly<{
-    migrate_to_chat_id?: number; /** Optional. The group has been migrated to a supergroup with the specified identifier. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type are safe for storing this identifier. */
+    migrate_to_chat_id?: number; /** Optional. The group has been migrated to a supergroup with the specified identifier. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a signed 64-bit integer or double-precision float type is safe for storing this identifier. */
     retry_after?: number; /** Optional. In case of exceeding flood control, the number of seconds left to wait before the request can be repeated */
   }>;
 
@@ -2355,7 +2576,7 @@ export namespace Telegram {
   export type InputMediaAnimation = Readonly<{
     type: string; /** Type of the media, must be animation */
     media: string; /** File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More information on Sending Files » */
-    thumbnail?: string; /** Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
+    thumbnail?: string; /** Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can only be uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
     caption?: string; /** Optional. Caption of the animation to be sent, 0-1024 characters after entities parsing */
     parse_mode?: string; /** Optional. Mode for parsing entities in the animation caption. See formatting options for more details. */
     caption_entities?: ReadonlyArray<MessageEntity>; /** Optional. List of special entities that appear in the caption, which can be specified instead of parse_mode */
@@ -2372,7 +2593,7 @@ export namespace Telegram {
   export type InputMediaAudio = Readonly<{
     type: string; /** Type of the media, must be audio */
     media: string; /** File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More information on Sending Files » */
-    thumbnail?: string; /** Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
+    thumbnail?: string; /** Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can only be uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
     caption?: string; /** Optional. Caption of the audio to be sent, 0-1024 characters after entities parsing */
     parse_mode?: string; /** Optional. Mode for parsing entities in the audio caption. See formatting options for more details. */
     caption_entities?: ReadonlyArray<MessageEntity>; /** Optional. List of special entities that appear in the caption, which can be specified instead of parse_mode */
@@ -2387,7 +2608,7 @@ export namespace Telegram {
   export type InputMediaDocument = Readonly<{
     type: string; /** Type of the media, must be document */
     media: string; /** File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More information on Sending Files » */
-    thumbnail?: string; /** Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
+    thumbnail?: string; /** Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can only be uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
     caption?: string; /** Optional. Caption of the document to be sent, 0-1024 characters after entities parsing */
     parse_mode?: string; /** Optional. Mode for parsing entities in the document caption. See formatting options for more details. */
     caption_entities?: ReadonlyArray<MessageEntity>; /** Optional. List of special entities that appear in the caption, which can be specified instead of parse_mode */
@@ -2469,7 +2690,7 @@ export namespace Telegram {
   export type InputMediaVideo = Readonly<{
     type: string; /** Type of the media, must be video */
     media: string; /** File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More information on Sending Files » */
-    thumbnail?: string; /** Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
+    thumbnail?: string; /** Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can only be uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
     cover?: string; /** Optional. Cover for the video in the message. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More information on Sending Files » */
     start_timestamp?: number; /** Optional. Start timestamp for the video in the message */
     caption?: string; /** Optional. Caption of the video to be sent, 0-1024 characters after entities parsing */
@@ -2488,7 +2709,7 @@ export namespace Telegram {
    */
   export type InputMediaVoiceNote = Readonly<{
     type: string; /** Type of the media, must be voice_note */
-    media: string; /** File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass "attach://<file_attach_name>" to upload a new one using multipart/form-data under <file_attach_name> name. More information on Sending Files » */
+    media: string; /** File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More information on Sending Files » */
     caption?: string; /** Optional. Caption of the voice message to be sent, 0-1024 characters after entities parsing */
     parse_mode?: string; /** Optional. Mode for parsing entities in the voice message caption. See formatting options for more details. */
     caption_entities?: ReadonlyArray<MessageEntity>; /** Optional. List of special entities that appear in the caption, which can be specified instead of parse_mode */
@@ -2531,7 +2752,7 @@ export namespace Telegram {
   export type InputPaidMediaVideo = Readonly<{
     type: string; /** Type of the media, must be video */
     media: string; /** File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More information on Sending Files » */
-    thumbnail?: string; /** Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
+    thumbnail?: string; /** Optional. Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can only be uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
     cover?: string; /** Optional. Cover for the video in the message. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More information on Sending Files » */
     start_timestamp?: number; /** Optional. Start timestamp for the video in the message */
     width?: number; /** Optional. Video width */
@@ -2625,7 +2846,7 @@ export namespace Telegram {
    */
   export type MaskPosition = Readonly<{
     point: string; /** The part of the face relative to which the mask should be placed. One of “forehead”, “eyes”, “mouth”, or “chin”. */
-    x_shift: number; /** Shift by X-axis measured in widths of the mask scaled to the face size, from left to right. For example, choosing -1.0 will place mask just to the left of the default mask position. */
+    x_shift: number; /** Shift by X-axis measured in widths of the mask scaled to the face size, from left to right. For example, choosing -1.0 will place the mask just to the left of the default mask position. */
     y_shift: number; /** Shift by Y-axis measured in heights of the mask scaled to the face size, from top to bottom. For example, 1.0 will place the mask just below the default mask position. */
     scale: number; /** Mask scaling coefficient. For example, 2.0 means double size. */
   }>;
@@ -2638,7 +2859,7 @@ export namespace Telegram {
     format: string; /** Format of the added sticker, must be one of “static” for a .WEBP or .PNG image, “animated” for a .TGS animation, “video” for a .WEBM video */
     emoji_list: ReadonlyArray<string>; /** List of 1-20 emoji associated with the sticker */
     mask_position?: MaskPosition; /** Optional. Position where the mask should be placed on faces. For “mask” stickers only. */
-    keywords?: ReadonlyArray<string>; /** Optional. List of 0-20 search keywords for the sticker with total length of up to 64 characters. For “regular” and “custom_emoji” stickers only. */
+    keywords?: ReadonlyArray<string>; /** Optional. List of 0-20 search keywords for the sticker with a total length of up to 64 characters. For “regular” and “custom_emoji” stickers only. */
   }>;
 
   /** Rich messages */
@@ -2656,8 +2877,8 @@ export namespace Telegram {
    */
   export type InputRichMessage = Readonly<{
     blocks?: ReadonlyArray<InputRichBlock>; /** Optional. Content of the rich message to send described as a list of blocks */
-    html?: string; /** Optional. Content of the rich message to send described using HTML formatting. See rich message formatting options for more details. Use media field to specify the media used in the message. */
-    markdown?: string; /** Optional. Content of the rich message to send described using Markdown formatting. See rich message formatting options for more details. Use media field to specify the media used in the message. */
+    html?: string; /** Optional. Content of the rich message to send described using HTML formatting. See rich message formatting options for more details. Use the media field to specify the media used in the message. */
+    markdown?: string; /** Optional. Content of the rich message to send described using Markdown formatting. See rich message formatting options for more details. Use the media field to specify the media used in the message. */
     media?: ReadonlyArray<InputRichMessageMedia>; /** Optional. List of media that are specified in the markdown or html fields using tg://photo?id=, tg://video?id=, tg://document?id=, and tg://audio?id= links */
     is_rtl?: boolean; /** Optional. Pass True if the rich message must be shown right-to-left */
     skip_entity_detection?: boolean; /** Optional. Pass True to skip automatic detection of entities (e.g., URLs, email addresses, username mentions, hashtags, cashtags, bot commands, or phone numbers) in the text */
@@ -2691,7 +2912,7 @@ export namespace Telegram {
   /**
    * This object represents a rich formatted text. Currently, it can be either a String for plain text, an Array of RichText, or any of the following types:
    */
-  export type RichText = string | ReadonlyArray<RichText> | RichTextBold | RichTextItalic | RichTextUnderline | RichTextStrikethrough | RichTextSpoiler | RichTextDateTime | RichTextTextMention | RichTextSubscript | RichTextSuperscript | RichTextMarked | RichTextCode | RichTextCustomEmoji | RichTextMathematicalExpression | RichTextUrl | RichTextEmailAddress | RichTextPhoneNumber | RichTextBankCardNumber | RichTextMention | RichTextHashtag | RichTextCashtag | RichTextBotCommand | RichTextButton | RichTextAnchor | RichTextAnchorLink | RichTextReference | RichTextReferenceLink;
+  export type RichText = string | ReadonlyArray<RichText> | RichTextBold | RichTextItalic | RichTextUnderline | RichTextStrikethrough | RichTextSpoiler | RichTextDateTime | RichTextTextMention | RichTextSubscript | RichTextSuperscript | RichTextMarked | RichTextCode | RichTextCustomEmoji | RichTextMathematicalExpression | RichTextUrl | RichTextEmailAddress | RichTextPhoneNumber | RichTextBankCardNumber | RichTextTonAddress | RichTextMention | RichTextHashtag | RichTextCashtag | RichTextBotCommand | RichTextButton | RichTextAnchor | RichTextAnchorLink | RichTextReference | RichTextReferenceLink;
 
   /**
    * A bold text.
@@ -2838,6 +3059,15 @@ export namespace Telegram {
   }>;
 
   /**
+   * An address in the TON blockchain.
+   */
+  export type RichTextTonAddress = Readonly<{
+    type: string; /** Type of the rich text, always “ton_address” */
+    text: RichText; /** Text of the address */
+    address: string; /** The address */
+  }>;
+
+  /**
    * A mention by a username.
    */
   export type RichTextMention = Readonly<{
@@ -2895,7 +3125,7 @@ export namespace Telegram {
   export type RichTextAnchorLink = Readonly<{
     type: string; /** Type of the rich text, always “anchor_link” */
     text: RichText; /** The link text */
-    anchor_name: string; /** The name of the anchor. If the name is empty, then the link brings back to the top of the message. */
+    anchor_name: string; /** The name of the anchor. If the name is empty, then the link brings the user back to the top of the message. */
   }>;
 
   /**
@@ -3028,11 +3258,11 @@ export namespace Telegram {
   }>;
 
   /**
-   * A block quotation, corresponding to the HTML tag <blockquote> with custom attribute "expandable".
+   * A block quotation, corresponding to the HTML tag <blockquote> with the custom attribute "expandable".
    */
   export type RichBlockExpandableBlockQuotation = Readonly<{
     type: string; /** Type of the block, always “expandable_blockquote” */
-    text: RichText; /** Content of the block */
+    blocks: ReadonlyArray<RichBlock>; /** Content of the block */
     credit?: RichText; /** Optional. Credit of the block */
   }>;
 
@@ -3164,7 +3394,7 @@ export namespace Telegram {
   }>;
 
   /**
-   * A block with a “Thinking…” placeholder, corresponding to the custom HTML tag <tg-thinking>. The block may be used only in sendRichMessageDraft, therefore it can't be received in messages. See https://t.me/addemoji/AIActions for examples of custom emoji that are recommended for usage in the block.
+   * A block with a “Thinking…” placeholder, corresponding to the custom HTML tag <tg-thinking>. The block may be used only in sendRichMessageDraft; therefore, it can't be received in messages. See https://t.me/addemoji/AIActions for examples of custom emoji that are recommended for usage in the block.
    */
   export type RichBlockThinking = Readonly<{
     type: string; /** Type of the block, always “thinking” */
@@ -3262,11 +3492,11 @@ export namespace Telegram {
   }>;
 
   /**
-   * A block quotation, corresponding to the HTML tag <blockquote> with custom attribute "expandable".
+   * A block quotation, corresponding to the HTML tag <blockquote> with the custom attribute "expandable".
    */
   export type InputRichBlockExpandableBlockQuotation = Readonly<{
     type: string; /** Type of the block, always “expandable_blockquote” */
-    text: RichText; /** Content of the block */
+    blocks: ReadonlyArray<InputRichBlock>; /** Content of the block */
     credit?: RichText; /** Optional. Credit of the block */
   }>;
 
@@ -3395,7 +3625,7 @@ export namespace Telegram {
   }>;
 
   /**
-   * A block with a “Thinking…” placeholder, corresponding to the custom HTML tag <tg-thinking>. The block may be used only in sendRichMessageDraft, therefore it can't be received in messages. See https://t.me/addemoji/AIActions for examples of custom emoji that are recommended for usage in the block.
+   * A block with a “Thinking…” placeholder, corresponding to the custom HTML tag <tg-thinking>. The block may be used only in sendRichMessageDraft; therefore, it can't be received in messages. See https://t.me/addemoji/AIActions for examples of custom emoji that are recommended for usage in the block.
    */
   export type InputRichBlockThinking = Readonly<{
     type: string; /** Type of the block, always “thinking” */
@@ -3412,8 +3642,8 @@ export namespace Telegram {
     from: User; /** Sender */
     query: string; /** Text of the query (up to 256 characters) */
     offset: string; /** Offset of the results to be returned, can be controlled by the bot */
-    chat_type?: string; /** Optional. Type of the chat from which the inline query was sent. Can be either “sender” for a private chat with the inline query sender, “private”, “group”, “supergroup”, or “channel”. The chat type should be always known for requests sent from official clients and most third-party clients, unless the request was sent from a secret chat. */
-    location?: Location; /** Optional. Sender location, only for bots that request user location */
+    chat_type?: string; /** Optional. Type of the chat from which the inline query was sent. Can be either “sender” for a private chat with the inline query sender, “private”, “group”, “supergroup”, or “channel”. The chat type should always be known for requests sent from official clients and most third-party clients, unless the request was sent from a secret chat. */
+    location?: Location; /** Optional. Sender location, only for bots that enabled user location requests via @BotFather or using the parameter needs_inline_query_location of the method setMySettings */
   }>;
 
   /**
@@ -3447,7 +3677,7 @@ export namespace Telegram {
   }>;
 
   /**
-   * Represents a link to a photo. By default, this photo will be sent by the user with optional caption. Alternatively, you can use input_message_content to send a message with the specified content instead of the photo.
+   * Represents a link to a photo. By default, this photo will be sent by the user with an optional caption. Alternatively, you can use input_message_content to send a message with the specified content instead of the photo.
    */
   export type InlineQueryResultPhoto = Readonly<{
     type: string; /** Type of the result, must be photo */
@@ -3467,7 +3697,7 @@ export namespace Telegram {
   }>;
 
   /**
-   * Represents a link to an animated GIF file. By default, this animated GIF file will be sent by the user with optional caption. Alternatively, you can use input_message_content to send a message with the specified content instead of the animation.
+   * Represents a link to an animated GIF file. By default, this animated GIF file will be sent by the user with an optional caption. Alternatively, you can use input_message_content to send a message with the specified content instead of the animation.
    */
   export type InlineQueryResultGif = Readonly<{
     type: string; /** Type of the result, must be gif */
@@ -3488,7 +3718,7 @@ export namespace Telegram {
   }>;
 
   /**
-   * Represents a link to a video animation (H.264/MPEG-4 AVC video without sound). By default, this animated MPEG-4 file will be sent by the user with optional caption. Alternatively, you can use input_message_content to send a message with the specified content instead of the animation.
+   * Represents a link to a video animation (H.264/MPEG-4 AVC video without sound). By default, this animated MPEG-4 file will be sent by the user with an optional caption. Alternatively, you can use input_message_content to send a message with the specified content instead of the animation.
    */
   export type InlineQueryResultMpeg4Gif = Readonly<{
     type: string; /** Type of the result, must be mpeg4_gif */
@@ -3527,7 +3757,7 @@ export namespace Telegram {
     video_duration?: number; /** Optional. Video duration in seconds */
     description?: string; /** Optional. Short description of the result */
     reply_markup?: InlineKeyboardMarkup; /** Optional. Inline keyboard attached to the message */
-    input_message_content?: InputMessageContent; /** Optional. Content of the message to be sent instead of the video. This field is required if InlineQueryResultVideo is used to send an HTML-page as a result (e.g., a YouTube video). */
+    input_message_content?: InputMessageContent; /** Optional. Content of the message to be sent instead of the video. This field is required if InlineQueryResultVideo is used to send an HTML page as a result (e.g., a YouTube video). */
   }>;
 
   /**
@@ -3548,7 +3778,7 @@ export namespace Telegram {
   }>;
 
   /**
-   * Represents a link to a voice recording in an .OGG container encoded with OPUS. By default, this voice recording will be sent by the user. Alternatively, you can use input_message_content to send a message with the specified content instead of the the voice message.
+   * Represents a link to a voice recording in an .OGG container encoded with OPUS. By default, this voice recording will be sent by the user. Alternatively, you can use input_message_content to send a message with the specified content instead of the voice message.
    */
   export type InlineQueryResultVoice = Readonly<{
     type: string; /** Type of the result, must be voice */
@@ -3669,7 +3899,7 @@ export namespace Telegram {
   }>;
 
   /**
-   * Represents a link to an animated GIF file stored on the Telegram servers. By default, this animated GIF file will be sent by the user with an optional caption. Alternatively, you can use input_message_content to send a message with specified content instead of the animation.
+   * Represents a link to an animated GIF file stored on the Telegram servers. By default, this animated GIF file will be sent by the user with an optional caption. Alternatively, you can use input_message_content to send a message with the specified content instead of the animation.
    */
   export type InlineQueryResultCachedGif = Readonly<{
     type: string; /** Type of the result, must be gif */
@@ -3776,7 +4006,7 @@ export namespace Telegram {
   /**
    * This object represents the content of a message to be sent as a result of an inline query. Telegram clients currently support the following types:
    */
-  export type InputMessageContent = InputTextMessageContent | InputRichMessageContent | InputLocationMessageContent | InputVenueMessageContent | InputContactMessageContent | InputInvoiceMessageContent;
+  export type InputMessageContent = InputTextMessageContent | InputRichMessageContent | InputLocationMessageContent | InputVenueMessageContent | InputContactMessageContent | InputInvoiceMessageContent | InputWidgetMessageContent | InputSharedWidgetMessageContent;
 
   /**
    * Represents the content of a text message to be sent as the result of an inline query.
@@ -3837,12 +4067,12 @@ export namespace Telegram {
   export type InputInvoiceMessageContent = Readonly<{
     title: string; /** Product name, 1-32 characters */
     description: string; /** Product description, 1-255 characters */
-    payload: string; /** Bot-defined invoice payload, 1-128 bytes. This will not be displayed to the user, use it for your internal processes. */
+    payload: string; /** Bot-defined invoice payload, 1-128 bytes. This will not be displayed to the user; use it for your internal processes. */
     provider_token?: string; /** Optional. Payment provider token, obtained via @BotFather. Pass an empty string for payments in Telegram Stars. */
     currency: string; /** Three-letter ISO 4217 currency code, see more on currencies. Pass “XTR” for payments in Telegram Stars. */
     prices: ReadonlyArray<LabeledPrice>; /** Price breakdown, a JSON-serialized list of components (e.g. product price, tax, discount, delivery cost, delivery tax, bonus, etc.). Must contain exactly one item for payments in Telegram Stars. */
-    max_tip_amount?: number; /** Optional. The maximum accepted amount for tips in the smallest units of the currency (integer, not float/double). For example, for a maximum tip of US$ 1.45 pass max_tip_amount = 145. See the exp parameter in currencies.json, it shows the number of digits past the decimal point for each currency (2 for the majority of currencies). Defaults to 0. Not supported for payments in Telegram Stars. */
-    suggested_tip_amounts?: ReadonlyArray<number>; /** Optional. A JSON-serialized Array of suggested amounts of tip in the smallest units of the currency (integer, not float/double). At most 4 suggested tip amounts can be specified. The suggested tip amounts must be positive, passed in a strictly increased order and must not exceed max_tip_amount. */
+    max_tip_amount?: number; /** Optional. The maximum accepted amount for tips in the smallest units of the currency (integer, not float/double). For example, for a maximum tip of US$ 1.45 pass max_tip_amount = 145. See the exp parameter in currencies.json; it shows the number of digits past the decimal point for each currency (2 for the majority of currencies). Defaults to 0. Not supported for payments in Telegram Stars. */
+    suggested_tip_amounts?: ReadonlyArray<number>; /** Optional. A JSON-serialized Array of suggested amounts of tips in the smallest units of the currency (integer, not float/double). At most 4 suggested tip amounts can be specified. The suggested tip amounts must be positive, passed in a strictly increasing order and must not exceed max_tip_amount. */
     provider_data?: string; /** Optional. A JSON-serialized object for data about the invoice, which will be shared with the payment provider. A detailed description of the required fields should be provided by the payment provider. */
     photo_url?: string; /** Optional. URL of the product photo for the invoice. Can be a photo of the goods or a marketing image for a service. */
     photo_size?: number; /** Optional. Photo size in bytes */
@@ -3858,13 +4088,42 @@ export namespace Telegram {
   }>;
 
   /**
-   * Represents a result of an inline query that was chosen by the user and sent to their chat partner. Note: It is necessary to enable inline feedback via @BotFather in order to receive these objects in updates.
+   * Represents the content of a message with an HTML widget to be sent as the result of an inline query. Currently, widgets can't be sent in response to inline queries in the production environment.
+   */
+  export type InputWidgetMessageContent = Readonly<{
+    html: string; /** HTML code of the widget, 1-32768 bytes. The code must not exceed 4096 bytes when compressed by zlib with the maximum compression level. */
+    width?: number; /** Optional. Width of the widget in logical pixels; omit if the widget must occupy the whole width of the message bubble. The width is clamped by the app to the range from 200 to the maximum width of the message bubble. */
+    height?: number; /** Optional. Height of the widget in logical pixels; omit if the height of the widget isn't fixed. The height is clamped by the app to the range 50-600. */
+    public_data?: string; /** Optional. Public data of the widget, 0-1024 bytes, which will be available wherever the widget is shown. If the widget is shared, then all messages with it will have the same public data. */
+    chat_data?: string; /** Optional. Data of the widget, which is specific to the message, 0-1024 bytes */
+    caption?: string; /** Optional. Widget caption, 0-1024 characters after entities parsing */
+    parse_mode?: string; /** Optional. Mode for parsing entities in the widget caption. See formatting options for more details. */
+    caption_entities?: ReadonlyArray<MessageEntity>; /** Optional. List of special entities that appear in the caption, which can be specified instead of parse_mode */
+    show_caption_above_media?: boolean; /** Optional. Pass True if the caption must be shown above the widget */
+    allow_queries?: boolean; /** Optional. Pass True to allow the widget to send queries to the bot */
+    is_shared?: boolean; /** Optional. Pass True to create a shared widget. Each message sent from the result creates a separate shared widget, whose identifier is received by the bot only in the field widget_id of queries from the widget. To send an existing shared widget in response to an inline query, use InputSharedWidgetMessageContent instead. */
+  }>;
+
+  /**
+   * Represents the content of a message with a shared widget to be sent as the result of an inline query. Currently, widgets can't be sent in response to inline queries in the production environment.
+   */
+  export type InputSharedWidgetMessageContent = Readonly<{
+    widget_id: string; /** Unique identifier of the shared widget created by the bot */
+    chat_data?: string; /** Optional. Data of the widget, which is specific to the message, 0-1024 bytes */
+    caption?: string; /** Optional. Widget caption, 0-1024 characters after entities parsing */
+    parse_mode?: string; /** Optional. Mode for parsing entities in the widget caption. See formatting options for more details. */
+    caption_entities?: ReadonlyArray<MessageEntity>; /** Optional. List of special entities that appear in the caption, which can be specified instead of parse_mode */
+    show_caption_above_media?: boolean; /** Optional. Pass True if the caption must be shown above the widget */
+  }>;
+
+  /**
+   * Represents a result of an inline query that was chosen by the user and sent to their chat partner. Note: It is necessary to enable inline feedback via @BotFather or using the parameter inline_feedback_share_denominator of the method setMySettings in order to receive these objects in updates.
    */
   export type ChosenInlineResult = Readonly<{
     result_id: string; /** The unique identifier for the result that was chosen */
     from: User; /** The user that chose the result */
-    location?: Location; /** Optional. Sender location, only for bots that require user location */
-    inline_message_id?: string; /** Optional. Identifier of the sent inline message. Available only if there is an inline keyboard attached to the message. Will be also received in callback queries and can be used to edit the message. */
+    location?: Location; /** Optional. Sender location, only for bots that enabled user location requests via @BotFather or using the parameter needs_inline_query_location of the method setMySettings */
+    inline_message_id?: string; /** Optional. Identifier of the sent inline message. Available only if there is an inline keyboard attached to the message. Will also be received in callback queries and can be used to edit the message. */
     query: string; /** The query that was used to obtain the result */
   }>;
 
@@ -3875,7 +4134,7 @@ export namespace Telegram {
    */
   export type LabeledPrice = Readonly<{
     label: string; /** Portion label */
-    amount: number; /** Price of the product in the smallest units of the currency (integer, not float/double). For example, for a price of US$ 1.45 pass amount = 145. See the exp parameter in currencies.json, it shows the number of digits past the decimal point for each currency (2 for the majority of currencies). */
+    amount: number; /** Price of the product in the smallest units of the currency (integer, not float/double). For example, for a price of US$ 1.45 pass amount = 145. See the exp parameter in currencies.json; it shows the number of digits past the decimal point for each currency (2 for the majority of currencies). */
   }>;
 
   /**
@@ -3886,7 +4145,7 @@ export namespace Telegram {
     description: string; /** Product description */
     start_parameter: string; /** Unique bot deep-linking parameter that can be used to generate this invoice */
     currency: string; /** Three-letter ISO 4217 currency code, or “XTR” for payments in Telegram Stars */
-    total_amount: number; /** Total price in the smallest units of the currency (integer, not float/double). For example, for a price of US$ 1.45 pass amount = 145. See the exp parameter in currencies.json, it shows the number of digits past the decimal point for each currency (2 for the majority of currencies). */
+    total_amount: number; /** Total price in the smallest units of the currency (integer, not float/double). For example, for a price of US$ 1.45, total_amount = 145. See the exp parameter in currencies.json; it shows the number of digits past the decimal point for each currency (2 for the majority of currencies). */
   }>;
 
   /**
@@ -3925,7 +4184,7 @@ export namespace Telegram {
    */
   export type SuccessfulPayment = Readonly<{
     currency: string; /** Three-letter ISO 4217 currency code, or “XTR” for payments in Telegram Stars */
-    total_amount: number; /** Total price in the smallest units of the currency (integer, not float/double). For example, for a price of US$ 1.45 pass amount = 145. See the exp parameter in currencies.json, it shows the number of digits past the decimal point for each currency (2 for the majority of currencies). */
+    total_amount: number; /** Total price in the smallest units of the currency (integer, not float/double). For example, for a price of US$ 1.45, total_amount = 145. See the exp parameter in currencies.json; it shows the number of digits past the decimal point for each currency (2 for the majority of currencies). */
     invoice_payload: string; /** Bot-specified invoice payload */
     subscription_expiration_date?: number; /** Optional. Expiration date of the subscription, in Unix time; for recurring payments only */
     is_recurring?: true; /** Optional. True, if the payment is a recurring payment for a subscription */
@@ -3941,7 +4200,7 @@ export namespace Telegram {
    */
   export type RefundedPayment = Readonly<{
     currency: string; /** Three-letter ISO 4217 currency code, or “XTR” for payments in Telegram Stars. Currently, always “XTR”. */
-    total_amount: number; /** Total refunded price in the smallest units of the currency (integer, not float/double). For example, for a price of US$ 1.45, total_amount = 145. See the exp parameter in currencies.json, it shows the number of digits past the decimal point for each currency (2 for the majority of currencies). */
+    total_amount: number; /** Total refunded price in the smallest units of the currency (integer, not float/double). For example, for a price of US$ 1.45, total_amount = 145. See the exp parameter in currencies.json; it shows the number of digits past the decimal point for each currency (2 for the majority of currencies). */
     invoice_payload: string; /** Bot-specified invoice payload */
     telegram_payment_charge_id: string; /** Telegram payment identifier */
     provider_payment_charge_id?: string; /** Optional. Provider payment identifier */
@@ -3954,7 +4213,7 @@ export namespace Telegram {
     id: string; /** Unique query identifier */
     from: User; /** User who sent the query */
     invoice_payload: string; /** Bot-specified invoice payload */
-    shipping_address: ShippingAddress; /** User specified shipping address */
+    shipping_address: ShippingAddress; /** User-specified shipping address */
   }>;
 
   /**
@@ -3964,7 +4223,7 @@ export namespace Telegram {
     id: string; /** Unique query identifier */
     from: User; /** User who sent the query */
     currency: string; /** Three-letter ISO 4217 currency code, or “XTR” for payments in Telegram Stars */
-    total_amount: number; /** Total price in the smallest units of the currency (integer, not float/double). For example, for a price of US$ 1.45 pass amount = 145. See the exp parameter in currencies.json, it shows the number of digits past the decimal point for each currency (2 for the majority of currencies). */
+    total_amount: number; /** Total price in the smallest units of the currency (integer, not float/double). For example, for a price of US$ 1.45, total_amount = 145. See the exp parameter in currencies.json; it shows the number of digits past the decimal point for each currency (2 for the majority of currencies). */
     invoice_payload: string; /** Bot-specified invoice payload */
     shipping_option_id?: string; /** Optional. Identifier of the shipping option chosen by the user */
     order_info?: OrderInfo; /** Optional. Order information provided by the user */
@@ -4111,7 +4370,7 @@ export namespace Telegram {
    * Describes Telegram Passport data shared with the bot by the user.
    */
   export type PassportData = Readonly<{
-    data: ReadonlyArray<EncryptedPassportElement>; /** Array with information about documents and other Telegram Passport elements that was shared with the bot */
+    data: ReadonlyArray<EncryptedPassportElement>; /** Array with information shared with the bot about documents and other Telegram Passport elements */
     credentials: EncryptedCredentials; /** Encrypted credentials required to decrypt the data */
   }>;
 
@@ -4177,7 +4436,7 @@ export namespace Telegram {
   }>;
 
   /**
-   * Represents an issue with the reverse side of a document. The error is considered resolved when the file with reverse side of the document changes.
+   * Represents an issue with the reverse side of a document. The error is considered resolved when the file with the reverse side of the document changes.
    */
   export type PassportElementErrorReverseSide = Readonly<{
     source: string; /** Error source, must be reverse_side */
@@ -4227,7 +4486,7 @@ export namespace Telegram {
   }>;
 
   /**
-   * Represents an issue with the translated version of a document. The error is considered resolved when a file with the document translation change.
+   * Represents an issue with the translated version of a document. The error is considered resolved when a file with the document translation changes.
    */
   export type PassportElementErrorTranslationFiles = Readonly<{
     source: string; /** Error source, must be translation_files */
@@ -4249,7 +4508,7 @@ export namespace Telegram {
   /** Games */
 
   /**
-   * This object represents a game. Use BotFather to create and edit games, their short names will act as unique identifiers.
+   * This object represents a game. Use BotFather to create and edit games; their short names will act as unique identifiers.
    */
   export type Game = Readonly<{
     title: string; /** Title of the game */
@@ -4278,7 +4537,7 @@ export namespace Telegram {
     export type GetUpdates = Readonly<{
       offset?: number; /** Identifier of the first update to be returned. Must be greater by one than the highest among the identifiers of previously received updates. By default, updates starting with the earliest unconfirmed update are returned. An update is considered confirmed as soon as getUpdates is called with an offset higher than its update_id. The negative offset can be specified to retrieve updates starting from -offset update from the end of the updates queue. All previous updates will be forgotten. */
       limit?: number; /** Limits the number of updates to be retrieved. Values between 1-100 are accepted. Defaults to 100. */
-      timeout?: number; /** Timeout in seconds for long polling. Defaults to 0, i.e. usual short polling. Should be positive, short polling should be used for testing purposes only. */
+      timeout?: number; /** Timeout in seconds for long polling. Defaults to 0, i.e. usual short polling. Should be positive; short polling should be used for testing purposes only. */
       allowed_updates?: ReadonlyArray<string>; /** A JSON-serialized list of the update types you want your bot to receive. For example, specify ["message", "edited_channel_post", "callback_query"] to only receive updates of these types. See Update for a complete list of available update types. Specify an empty list to receive all update types except chat_member, message_reaction, and message_reaction_count (default). If not specified, the previous setting will be used.Please note that this parameter doesn't affect updates created before the call to getUpdates, so unwanted updates may be received for a short period of time. */
     }>;
 
@@ -4287,7 +4546,7 @@ export namespace Telegram {
       certificate?: InputFile; /** Upload your public key certificate so that the root certificate in use can be checked. See our self-signed guide for details. */
       ip_address?: string; /** The fixed IP address which will be used to send webhook requests instead of the IP address resolved through DNS */
       max_connections?: number; /** The maximum allowed number of simultaneous HTTPS connections to the webhook for update delivery, 1-100. Defaults to 40. Use lower values to limit the load on your bot's server, and higher values to increase your bot's throughput. */
-      allowed_updates?: ReadonlyArray<string>; /** A JSON-serialized list of the update types you want your bot to receive. For example, specify ["message", "edited_channel_post", "callback_query"] to only receive updates of these types. See Update for a complete list of available update types. Specify an empty list to receive all update types except chat_member, message_reaction, and message_reaction_count (default). If not specified, the previous setting will be used.Please note that this parameter doesn't affect updates created before the call to the setWebhook, so unwanted updates may be received for a short period of time. */
+      allowed_updates?: ReadonlyArray<string>; /** A JSON-serialized list of the update types you want your bot to receive. For example, specify ["message", "edited_channel_post", "callback_query"] to only receive updates of these types. See Update for a complete list of available update types. Specify an empty list to receive all update types except chat_member, message_reaction, and message_reaction_count (default). If not specified, the previous setting will be used.Please note that this parameter doesn't affect updates created before the call to setWebhook, so unwanted updates may be received for a short period of time. */
       drop_pending_updates?: boolean; /** Pass True to drop all pending updates */
       secret_token?: string; /** A secret token to be sent in a header “X-Telegram-Bot-Api-Secret-Token” in every webhook request, 1-256 characters. Only characters A-Z, a-z, 0-9, _ and - are allowed. The header is useful to ensure that the request comes from a webhook set by you. */
     }>;
@@ -4298,7 +4557,7 @@ export namespace Telegram {
 
     export type SendMessage = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id?: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username; required unless the message is sent as an ephemeral reply to a callback query */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       ephemeral_message_parameters?: EphemeralMessageParameters; /** A JSON-serialized object containing the parameters of the ephemeral message to send */
@@ -4316,10 +4575,10 @@ export namespace Telegram {
     }>;
 
     export type ForwardMessage = Readonly<{
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be forwarded; required if the message is forwarded to a direct messages chat */
-      from_chat_id: number | string; /** Unique identifier for the chat where the original message was sent (or username of the target bot, supergroup or channel in the format @username) */
+      from_chat_id: number | string; /** Unique identifier for the chat where the original message was sent (or username of the target bot, supergroup, or channel in the format @username) */
       video_start_timestamp?: number; /** New start timestamp for the forwarded video in the message */
       disable_notification?: boolean; /** Sends the message silently. Users will receive a notification with no sound. */
       protect_content?: boolean; /** Protects the contents of the forwarded message from forwarding and saving */
@@ -4329,20 +4588,20 @@ export namespace Telegram {
     }>;
 
     export type ForwardMessages = Readonly<{
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the messages will be forwarded; required if the messages are forwarded to a direct messages chat */
-      from_chat_id: number | string; /** Unique identifier for the chat where the original messages were sent (or username of the target bot, supergroup or channel in the format @username) */
+      from_chat_id: number | string; /** Unique identifier for the chat where the original messages were sent (or username of the target bot, supergroup, or channel in the format @username) */
       message_ids: ReadonlyArray<number>; /** A JSON-serialized list of 1-100 identifiers of messages in the chat from_chat_id to forward. The identifiers must be specified in a strictly increasing order. */
       disable_notification?: boolean; /** Sends the messages silently. Users will receive a notification with no sound. */
       protect_content?: boolean; /** Protects the contents of the forwarded messages from forwarding and saving */
     }>;
 
     export type CopyMessage = Readonly<{
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
-      from_chat_id: number | string; /** Unique identifier for the chat where the original message was sent (or username of the target bot, supergroup or channel in the format @username) */
+      from_chat_id: number | string; /** Unique identifier for the chat where the original message was sent (or username of the target bot, supergroup, or channel in the format @username) */
       message_id: number; /** Message identifier in the chat specified in from_chat_id */
       video_start_timestamp?: number; /** New start timestamp for the copied video in the message */
       caption?: string; /** New caption for media, 0-1024 characters after entities parsing. If not specified, the original caption is kept. */
@@ -4359,10 +4618,10 @@ export namespace Telegram {
     }>;
 
     export type CopyMessages = Readonly<{
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the messages will be sent; required if the messages are sent to a direct messages chat */
-      from_chat_id: number | string; /** Unique identifier for the chat where the original messages were sent (or username of the target bot, supergroup or channel in the format @username) */
+      from_chat_id: number | string; /** Unique identifier for the chat where the original messages were sent (or username of the target bot, supergroup, or channel in the format @username) */
       message_ids: ReadonlyArray<number>; /** A JSON-serialized list of 1-100 identifiers of messages in the chat from_chat_id to copy. The identifiers must be specified in a strictly increasing order. */
       disable_notification?: boolean; /** Sends the messages silently. Users will receive a notification with no sound. */
       protect_content?: boolean; /** Protects the contents of the sent messages from forwarding and saving */
@@ -4371,7 +4630,7 @@ export namespace Telegram {
 
     export type SendPhoto = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id?: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username; required unless the message is sent as an ephemeral reply to a callback query */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       ephemeral_message_parameters?: EphemeralMessageParameters; /** A JSON-serialized object containing the parameters of the ephemeral message to send */
@@ -4392,17 +4651,17 @@ export namespace Telegram {
 
     export type SendLivePhoto = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target channel (in the format @channelusername) */
+      chat_id?: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username; required unless the message is sent as an ephemeral reply to a callback query */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       ephemeral_message_parameters?: EphemeralMessageParameters; /** A JSON-serialized object containing the parameters of the ephemeral message to send */
       live_photo: InputFile | string; /** Live photo video to send. The video must be no longer than 10 seconds and must not exceed 10 MB in size. Pass a file_id as String to send a video that exists on the Telegram servers (recommended) or upload a new video using multipart/form-data. More information on Sending Files ». Sending live photos by a URL is currently unsupported. */
-      photo: InputFile | string; /** The static photo to send. Pass a file_id as String to send a photo that exists on the Telegram servers (recommended) or upload a new video using multipart/form-data. More information on Sending Files ». Sending live photos by a URL is currently unsupported. */
-      caption?: string; /** Video caption (may also be used when resending videos by file_id), 0-1024 characters after entities parsing */
-      parse_mode?: string; /** Mode for parsing entities in the video caption. See formatting options for more details. */
+      photo: InputFile | string; /** The static photo to send. Pass a file_id as String to send a photo that exists on the Telegram servers (recommended) or upload a new photo using multipart/form-data. More information on Sending Files ». Sending live photos by a URL is currently unsupported. */
+      caption?: string; /** Live photo caption (may also be used when resending live photos by file_id), 0-1024 characters after entities parsing */
+      parse_mode?: string; /** Mode for parsing entities in the live photo caption. See formatting options for more details. */
       caption_entities?: ReadonlyArray<MessageEntity>; /** A JSON-serialized list of special entities that appear in the caption, which can be specified instead of parse_mode */
       show_caption_above_media?: boolean; /** Pass True if the caption must be shown above the message media */
-      has_spoiler?: boolean; /** Pass True if the video needs to be covered with a spoiler animation */
+      has_spoiler?: boolean; /** Pass True if the live photo needs to be covered with a spoiler animation */
       disable_notification?: boolean; /** Sends the message silently. Users will receive a notification with no sound. */
       protect_content?: boolean; /** Protects the contents of the sent message from forwarding and saving */
       allow_paid_broadcast?: boolean; /** Pass True to allow up to 1000 messages per second, ignoring broadcasting limits for a fee of 0.1 Telegram Stars per message. The relevant Stars will be withdrawn from the bot's balance. */
@@ -4414,7 +4673,7 @@ export namespace Telegram {
 
     export type SendAudio = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id?: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username; required unless the message is sent as an ephemeral reply to a callback query */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       ephemeral_message_parameters?: EphemeralMessageParameters; /** A JSON-serialized object containing the parameters of the ephemeral message to send */
@@ -4425,7 +4684,7 @@ export namespace Telegram {
       duration?: number; /** Duration of the audio in seconds */
       performer?: string; /** Performer */
       title?: string; /** Track name */
-      thumbnail?: InputFile | string; /** Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
+      thumbnail?: InputFile | string; /** Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can only be uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
       disable_notification?: boolean; /** Sends the message silently. Users will receive a notification with no sound. */
       protect_content?: boolean; /** Protects the contents of the sent message from forwarding and saving */
       allow_paid_broadcast?: boolean; /** Pass True to allow up to 1000 messages per second, ignoring broadcasting limits for a fee of 0.1 Telegram Stars per message. The relevant Stars will be withdrawn from the bot's balance. */
@@ -4437,12 +4696,12 @@ export namespace Telegram {
 
     export type SendDocument = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id?: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username; required unless the message is sent as an ephemeral reply to a callback query */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       ephemeral_message_parameters?: EphemeralMessageParameters; /** A JSON-serialized object containing the parameters of the ephemeral message to send */
       document: InputFile | string; /** File to send. Pass a file_id as String to send a file that exists on the Telegram servers (recommended), pass an HTTP URL as a String for Telegram to get a file from the Internet, or upload a new one using multipart/form-data. More information on Sending Files » */
-      thumbnail?: InputFile | string; /** Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
+      thumbnail?: InputFile | string; /** Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can only be uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
       caption?: string; /** Document caption (may also be used when resending documents by file_id), 0-1024 characters after entities parsing */
       parse_mode?: string; /** Mode for parsing entities in the document caption. See formatting options for more details. */
       caption_entities?: ReadonlyArray<MessageEntity>; /** A JSON-serialized list of special entities that appear in the caption, which can be specified instead of parse_mode */
@@ -4458,7 +4717,7 @@ export namespace Telegram {
 
     export type SendVideo = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id?: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username; required unless the message is sent as an ephemeral reply to a callback query */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       ephemeral_message_parameters?: EphemeralMessageParameters; /** A JSON-serialized object containing the parameters of the ephemeral message to send */
@@ -4466,7 +4725,7 @@ export namespace Telegram {
       duration?: number; /** Duration of sent video in seconds */
       width?: number; /** Video width */
       height?: number; /** Video height */
-      thumbnail?: InputFile | string; /** Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
+      thumbnail?: InputFile | string; /** Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can only be uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
       cover?: InputFile | string; /** Cover for the video in the message. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass “attach://<file_attach_name>” to upload a new one using multipart/form-data under <file_attach_name> name. More information on Sending Files » */
       start_timestamp?: number; /** Start timestamp for the video in the message */
       caption?: string; /** Video caption (may also be used when resending videos by file_id), 0-1024 characters after entities parsing */
@@ -4486,7 +4745,7 @@ export namespace Telegram {
 
     export type SendAnimation = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id?: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username; required unless the message is sent as an ephemeral reply to a callback query */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       ephemeral_message_parameters?: EphemeralMessageParameters; /** A JSON-serialized object containing the parameters of the ephemeral message to send */
@@ -4494,8 +4753,8 @@ export namespace Telegram {
       duration?: number; /** Duration of sent animation in seconds */
       width?: number; /** Animation width */
       height?: number; /** Animation height */
-      thumbnail?: InputFile | string; /** Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
-      caption?: string; /** Animation caption (may also be used when resending animation by file_id), 0-1024 characters after entities parsing */
+      thumbnail?: InputFile | string; /** Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can only be uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
+      caption?: string; /** Animation caption (may also be used when resending animations by file_id), 0-1024 characters after entities parsing */
       parse_mode?: string; /** Mode for parsing entities in the animation caption. See formatting options for more details. */
       caption_entities?: ReadonlyArray<MessageEntity>; /** A JSON-serialized list of special entities that appear in the caption, which can be specified instead of parse_mode */
       show_caption_above_media?: boolean; /** Pass True if the caption must be shown above the message media */
@@ -4511,7 +4770,7 @@ export namespace Telegram {
 
     export type SendVoice = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id?: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username; required unless the message is sent as an ephemeral reply to a callback query */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       ephemeral_message_parameters?: EphemeralMessageParameters; /** A JSON-serialized object containing the parameters of the ephemeral message to send */
@@ -4531,14 +4790,14 @@ export namespace Telegram {
 
     export type SendVideoNote = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id?: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username; required unless the message is sent as an ephemeral reply to a callback query */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       ephemeral_message_parameters?: EphemeralMessageParameters; /** A JSON-serialized object containing the parameters of the ephemeral message to send */
       video_note: InputFile | string; /** Video note to send. Pass a file_id as String to send a video note that exists on the Telegram servers (recommended) or upload a new video using multipart/form-data. More information on Sending Files ». Sending video notes by a URL is currently unsupported. */
       duration?: number; /** Duration of sent video in seconds */
       length?: number; /** Video width and height, i.e. diameter of the video message */
-      thumbnail?: InputFile | string; /** Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
+      thumbnail?: InputFile | string; /** Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can only be uploaded as a new file, so you can pass “attach://<file_attach_name>” if the thumbnail was uploaded using multipart/form-data under <file_attach_name>. More information on Sending Files » */
       disable_notification?: boolean; /** Sends the message silently. Users will receive a notification with no sound. */
       protect_content?: boolean; /** Protects the contents of the sent message from forwarding and saving */
       allow_paid_broadcast?: boolean; /** Pass True to allow up to 1000 messages per second, ignoring broadcasting limits for a fee of 0.1 Telegram Stars per message. The relevant Stars will be withdrawn from the bot's balance. */
@@ -4548,14 +4807,53 @@ export namespace Telegram {
       reply_markup?: InlineKeyboardMarkup | ReplyKeyboardMarkup | ReplyKeyboardRemove | ForceReply; /** Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user. */
     }>;
 
+    export type SendWidget = Readonly<{
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target supergroup in the format @username */
+      message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
+      html: string; /** HTML code of the widget, 1-32768 bytes. The code must not exceed 4096 bytes when compressed by zlib with the maximum compression level. */
+      width?: number; /** Width of the widget in logical pixels; omit if the widget must occupy the whole width of the message bubble. The width is clamped by the app to the range from 200 to the maximum width of the message bubble. */
+      height?: number; /** Height of the widget in logical pixels; omit if the height of the widget isn't fixed. The height is clamped by the app to the range 50-600. */
+      public_data?: string; /** Public data of the widget, 0-1024 bytes, which will be available wherever the widget is shown. If the widget is shared, then all messages with it will have the same public data. */
+      chat_data?: string; /** Data of the widget, which is specific to the message, 0-1024 bytes */
+      caption?: string; /** Widget caption, 0-1024 characters after entities parsing */
+      parse_mode?: string; /** Mode for parsing entities in the widget caption. See formatting options for more details. */
+      caption_entities?: ReadonlyArray<MessageEntity>; /** A JSON-serialized list of special entities that appear in the caption, which can be specified instead of parse_mode */
+      show_caption_above_media?: boolean; /** Pass True if the caption must be shown above the widget */
+      allow_queries?: boolean; /** Pass True to allow the widget to send queries to the bot */
+      is_shared?: boolean; /** Pass True to create a shared widget, which can be sent again using the method sendSharedWidget */
+      disable_notification?: boolean; /** Sends the message silently. Users will receive a notification with no sound. */
+      protect_content?: boolean; /** Protects the contents of the sent message from forwarding and saving */
+      allow_paid_broadcast?: boolean; /** Pass True to allow up to 1000 messages per second, ignoring broadcasting limits for a fee of 0.1 Telegram Stars per message. The relevant Stars will be withdrawn from the bot's balance. */
+      message_effect_id?: string; /** Unique identifier of the message effect to be added to the message; for private chats only */
+      reply_parameters?: ReplyParameters; /** Description of the message to reply to */
+      reply_markup?: InlineKeyboardMarkup | ReplyKeyboardMarkup | ReplyKeyboardRemove | ForceReply; /** Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user. */
+    }>;
+
+    export type SendSharedWidget = Readonly<{
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target supergroup in the format @username */
+      message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
+      widget_id: string; /** Unique identifier of the shared widget */
+      chat_data?: string; /** Data of the widget, which is specific to the message, 0-1024 bytes */
+      caption?: string; /** Widget caption, 0-1024 characters after entities parsing */
+      parse_mode?: string; /** Mode for parsing entities in the widget caption. See formatting options for more details. */
+      caption_entities?: ReadonlyArray<MessageEntity>; /** A JSON-serialized list of special entities that appear in the caption, which can be specified instead of parse_mode */
+      show_caption_above_media?: boolean; /** Pass True if the caption must be shown above the widget */
+      disable_notification?: boolean; /** Sends the message silently. Users will receive a notification with no sound. */
+      protect_content?: boolean; /** Protects the contents of the sent message from forwarding and saving */
+      allow_paid_broadcast?: boolean; /** Pass True to allow up to 1000 messages per second, ignoring broadcasting limits for a fee of 0.1 Telegram Stars per message. The relevant Stars will be withdrawn from the bot's balance. */
+      message_effect_id?: string; /** Unique identifier of the message effect to be added to the message; for private chats only */
+      reply_parameters?: ReplyParameters; /** Description of the message to reply to */
+      reply_markup?: InlineKeyboardMarkup | ReplyKeyboardMarkup | ReplyKeyboardRemove | ForceReply; /** Additional interface options. A JSON-serialized object for an inline keyboard, custom reply keyboard, instructions to remove a reply keyboard or to force a reply from the user. */
+    }>;
+
     export type SendPaidMedia = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username. If the chat is a channel, all Telegram Star proceeds from this media will be credited to the chat's balance. Otherwise, they will be credited to the bot's balance. */
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username. If the chat is a channel, all Telegram Star proceeds from this media will be credited to the chat's balance. Otherwise, they will be credited to the bot's balance. */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       star_count: number; /** The number of Telegram Stars that must be paid to buy access to the media; 1-25000 */
       media: ReadonlyArray<InputPaidMedia>; /** A JSON-serialized Array describing the media to be sent; up to 10 items */
-      payload?: string; /** Bot-defined paid media payload, 0-128 bytes. This will not be displayed to the user, use it for your internal processes. */
+      payload?: string; /** Bot-defined paid media payload, 0-128 bytes. This will not be displayed to the user; use it for your internal processes. */
       caption?: string; /** Media caption, 0-1024 characters after entities parsing */
       parse_mode?: string; /** Mode for parsing entities in the media caption. See formatting options for more details. */
       caption_entities?: ReadonlyArray<MessageEntity>; /** A JSON-serialized list of special entities that appear in the caption, which can be specified instead of parse_mode */
@@ -4570,7 +4868,7 @@ export namespace Telegram {
 
     export type SendMediaGroup = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the messages will be sent; required if the messages are sent to a direct messages chat */
       media: ReadonlyArray<InputMediaAudio | InputMediaDocument | InputMediaLivePhoto | InputMediaPhoto | InputMediaVideo>; /** A JSON-serialized Array describing messages to be sent, must include 2-10 items */
@@ -4583,7 +4881,7 @@ export namespace Telegram {
 
     export type SendLocation = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id?: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username; required unless the message is sent as an ephemeral reply to a callback query */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       ephemeral_message_parameters?: EphemeralMessageParameters; /** A JSON-serialized object containing the parameters of the ephemeral message to send */
@@ -4604,7 +4902,7 @@ export namespace Telegram {
 
     export type SendVenue = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id?: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username; required unless the message is sent as an ephemeral reply to a callback query */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       ephemeral_message_parameters?: EphemeralMessageParameters; /** A JSON-serialized object containing the parameters of the ephemeral message to send */
@@ -4627,7 +4925,7 @@ export namespace Telegram {
 
     export type SendContact = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id?: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username; required unless the message is sent as an ephemeral reply to a callback query */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       ephemeral_message_parameters?: EphemeralMessageParameters; /** A JSON-serialized object containing the parameters of the ephemeral message to send */
@@ -4646,7 +4944,7 @@ export namespace Telegram {
 
     export type SendPoll = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username. Polls can't be sent to channel direct messages chats. */
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username. Polls can't be sent to channel direct messages chats. */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       question: string; /** Poll question, 1-300 characters */
       question_parse_mode?: string; /** Mode for parsing entities in the question. See formatting options for more details. Currently, only custom emoji entities are allowed. */
@@ -4655,7 +4953,7 @@ export namespace Telegram {
       is_anonymous?: boolean; /** True, if the poll needs to be anonymous, defaults to True */
       type?: string; /** Poll type, “quiz” or “regular”, defaults to “regular” */
       allows_multiple_answers?: boolean; /** Pass True if the poll allows multiple answers, defaults to False */
-      allows_revoting?: boolean; /** Pass True if the poll allows to change chosen answer options, defaults to False for quizzes and to True for regular polls */
+      allows_revoting?: boolean; /** Pass True if the poll allows changing the chosen answer options, defaults to False for quizzes and to True for regular polls */
       shuffle_options?: boolean; /** Pass True if the poll options must be shown in random order */
       allow_adding_options?: boolean; /** Pass True if answer options can be added to the poll after creation; not supported for anonymous polls and quizzes */
       hide_results_until_closes?: boolean; /** Pass True if poll results must be shown only after the poll closes */
@@ -4694,7 +4992,7 @@ export namespace Telegram {
 
     export type SendDice = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       emoji?: string; /** Emoji on which the dice throw animation is based. Currently, must be one of “”, “”, “”, “”, “”, or “”. Dice can have values 1-6 for “”, “” and “”, values 1-5 for “” and “”, and values 1-64 for “”. Defaults to “”. */
@@ -4726,7 +5024,7 @@ export namespace Telegram {
     }>;
 
     export type SetMessageReaction = Readonly<{
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username */
       message_id: number; /** Identifier of the target message. If the message belongs to a media group, the reaction is set to the first non-deleted message in the group instead. */
       reaction?: ReadonlyArray<ReactionType>; /** A JSON-serialized list of reaction types to set on the message. Currently, as non-premium users, bots can set up to one reaction per message. A custom emoji reaction can be used if it is either already present on the message or explicitly allowed by chat administrators. Paid reactions can't be used by bots. */
       is_big?: boolean; /** Pass True to set the reaction with a big animation */
@@ -4757,7 +5055,7 @@ export namespace Telegram {
     export type BanChatMember = Readonly<{
       chat_id: number | string; /** Unique identifier for the target group or username of the target supergroup or channel in the format @username */
       user_id: number; /** Unique identifier of the target user */
-      until_date?: number; /** Date when the user will be unbanned; Unix time. If user is banned for more than 366 days or less than 30 seconds from the current time they are considered to be banned forever. Applied for supergroups and channels only. */
+      until_date?: number; /** Date when the user will be unbanned; Unix time. If the user is banned for more than 366 days or less than 30 seconds from the current time, they are considered to be banned forever. Applied for supergroups and channels only. */
       revoke_messages?: boolean; /** Pass True to delete all messages from the chat for the user that is being removed. If False, the user will be able to see messages in the group that were sent before the user was removed. Always True for supergroups and channels. */
     }>;
 
@@ -4772,7 +5070,7 @@ export namespace Telegram {
       user_id: number; /** Unique identifier of the target user */
       permissions: ChatPermissions; /** A JSON-serialized object for new user permissions */
       use_independent_chat_permissions?: boolean; /** Pass True if chat permissions are set independently. Otherwise, the can_send_other_messages and can_add_web_page_previews permissions will imply the can_send_messages, can_send_audios, can_send_documents, can_send_photos, can_send_videos, can_send_video_notes, and can_send_voice_notes permissions; the can_send_polls permission will imply the can_send_messages permission. */
-      until_date?: number; /** Date when restrictions will be lifted for the user; Unix time. If user is restricted for more than 366 days or less than 30 seconds from the current time, they are considered to be restricted forever. */
+      until_date?: number; /** Date when restrictions will be lifted for the user; Unix time. If the user is restricted for more than 366 days or less than 30 seconds from the current time, they are considered to be restricted forever. */
     }>;
 
     export type PromoteChatMember = Readonly<{
@@ -4784,7 +5082,7 @@ export namespace Telegram {
       can_manage_video_chats?: boolean; /** Pass True if the administrator can manage video chats */
       can_restrict_members?: boolean; /** Pass True if the administrator can restrict, ban or unban chat members, or access supergroup statistics. For backward compatibility, defaults to True for promotions of channel administrators. */
       can_promote_members?: boolean; /** Pass True if the administrator can add new administrators with a subset of their own privileges or demote administrators that they have promoted, directly or indirectly (promoted by administrators that were appointed by him) */
-      can_change_info?: boolean; /** Pass True if the administrator can change chat title, photo and other settings */
+      can_change_info?: boolean; /** Pass True if the administrator can change the chat title, photo and other settings */
       can_invite_users?: boolean; /** Pass True if the administrator can invite new users to the chat */
       can_post_stories?: boolean; /** Pass True if the administrator can post stories to the chat */
       can_edit_stories?: boolean; /** Pass True if the administrator can edit stories posted by other users, post stories to the chat page, pin chat stories, and access the chat's story archive */
@@ -5024,6 +5322,11 @@ export namespace Telegram {
       cache_time?: number; /** The maximum amount of time in seconds that the result of the callback query may be cached client-side. Defaults to 0. */
     }>;
 
+    export type AnswerWidgetQuery = Readonly<{
+      widget_query_id: string; /** Unique identifier for the query to be answered */
+      data?: string; /** Data to be returned to the widget, 0-1024 bytes */
+    }>;
+
     export type AnswerGuestQuery = Readonly<{
       guest_query_id: string; /** Unique identifier for the query to be answered */
       result: InlineQueryResult; /** A JSON-serialized object describing the message to be sent */
@@ -5054,6 +5357,24 @@ export namespace Telegram {
       user_id: number; /** User identifier of the managed bot whose access settings will be changed */
       is_access_restricted: boolean; /** Pass True if only selected users can access the bot. The bot's owner can always access it. */
       added_user_ids?: ReadonlyArray<number>; /** A JSON-serialized list of up to 10 identifiers of users who will have access to the bot in addition to its owner. Ignored if is_access_restricted is False. */
+    }>;
+
+    export type SetMySettings = Readonly<{
+      supports_inline_queries?: boolean; /** Pass True to enable inline mode for the bot or False to disable it */
+      inline_query_placeholder?: string; /** New placeholder for inline queries, which is shown in the input field after the bot's username. Pass an empty string to use the default placeholder. */
+      needs_inline_query_location?: boolean; /** Pass True to request the location of the user with every inline query to the bot or False to stop requesting it */
+      inline_feedback_share_denominator?: number; /** Denominator of the share of chosen inline results received by the bot; the bot receives 1 out of inline_feedback_share_denominator chosen results. Must be one of 1, 10, 100, or 1000. Pass 0 to stop receiving chosen inline results. */
+      can_join_groups?: boolean; /** Pass True to allow adding the bot to groups or False to disallow it */
+      can_read_all_group_messages?: boolean; /** Pass True to disable privacy mode for the bot or False to enable it */
+      can_connect_to_business?: boolean; /** Pass True to allow connecting the bot to user accounts to manage them or False to disallow it */
+      can_manage_bots?: boolean; /** Pass True to allow creating other bots that will be controlled by the bot or False to disallow it */
+      supports_guest_queries?: boolean; /** Pass True to allow guest queries to the bot from chats it isn't a member of or False to disallow them */
+      supports_join_request_queries?: boolean; /** Pass True to allow assigning the bot to process join request queries or False to disallow it */
+      has_topics_enabled?: boolean; /** Pass True to enable forum topic mode in private chats with the bot or False to disable it */
+      allows_users_to_create_topics?: boolean; /** Pass True to allow users to create and delete topics in private chats with the bot or False to disallow it */
+      has_topic_sidebar?: boolean; /** Pass True to show topics in private chats with the bot in a sidebar or False to stop showing them in a sidebar */
+      can_communicate_with_bots?: boolean; /** Pass True to allow the bot to communicate with other bots in groups, private chats, and through business accounts or False to disallow it */
+      callback_query_mode?: string; /** Mode in which the bot receives callback queries from buttons in messages sent by the bot. Must be one of “default” (the field message is always used and contains an InaccessibleMessage if the message is inaccessible to the bot), “auto” (the field inline_message_id is used instead of the field message if the message is inaccessible to the bot; the field message can still contain an inaccessible message if the message has just been deleted), or “inline” (the field inline_message_id is always used instead of the field message). */
     }>;
 
     export type SetMyCommands = Readonly<{
@@ -5118,12 +5439,12 @@ export namespace Telegram {
     }>;
 
     export type GetMyDefaultAdministratorRights = Readonly<{
-      for_channels?: boolean; /** Pass True to get default administrator rights of the bot in channels. Otherwise, default administrator rights of the bot for groups and supergroups will be returned. */
+      for_channels?: boolean; /** Pass True to get the default administrator rights of the bot in channels. Otherwise, the default administrator rights of the bot for groups and supergroups will be returned. */
     }>;
 
     export type SendGift = Readonly<{
       user_id?: number; /** Required if chat_id is not specified. Unique identifier of the target user who will receive the gift. */
-      chat_id?: number | string; /** Required if user_id is not specified. Unique identifier for the chat or username of the channel (in the format @username) that will receive the gift. */
+      chat_id?: number | string; /** Required if user_id is not specified. Unique identifier for the chat that will receive the gift or username of the channel in the format @username. */
       gift_id: string; /** Identifier of the gift; limited gifts can't be sent to channel chats */
       pay_for_upgrade?: boolean; /** Pass True to pay for the gift upgrade from the bot's balance, thereby making the upgrade free for the receiver */
       text?: string; /** Text that will be shown along with the gift; 0-128 characters */
@@ -5143,11 +5464,15 @@ export namespace Telegram {
     export type VerifyUser = Readonly<{
       user_id: number; /** Unique identifier of the target user */
       custom_description?: string; /** Custom description for the verification; 0-70 characters. Must be empty if the organization isn't allowed to provide a custom verification description. */
+      custom_description_parse_mode?: string; /** Mode for parsing entities in the custom description. See formatting options for more details. Only “text_link” entities are supported. */
+      custom_description_entities?: ReadonlyArray<MessageEntity>; /** A JSON-serialized list of special entities that appear in the custom description, which can be specified instead of custom_description_parse_mode. Only “text_link” entities are supported. */
     }>;
 
     export type VerifyChat = Readonly<{
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username. Channel direct messages chats can't be verified. */
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username. Channel direct messages chats can't be verified. */
       custom_description?: string; /** Custom description for the verification; 0-70 characters. Must be empty if the organization isn't allowed to provide a custom verification description. */
+      custom_description_parse_mode?: string; /** Mode for parsing entities in the custom description. See formatting options for more details. Only “text_link” entities are supported. */
+      custom_description_entities?: ReadonlyArray<MessageEntity>; /** A JSON-serialized list of special entities that appear in the custom description, which can be specified instead of custom_description_parse_mode. Only “text_link” entities are supported. */
     }>;
 
     export type RemoveUserVerification = Readonly<{
@@ -5155,7 +5480,7 @@ export namespace Telegram {
     }>;
 
     export type RemoveChatVerification = Readonly<{
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot or channel in the format @username */
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username */
     }>;
 
     export type ReadBusinessMessage = Readonly<{
@@ -5221,7 +5546,7 @@ export namespace Telegram {
       exclude_unique?: boolean; /** Pass True to exclude unique gifts */
       exclude_from_blockchain?: boolean; /** Pass True to exclude gifts that were assigned from the TON blockchain and can't be resold or transferred in Telegram */
       sort_by_price?: boolean; /** Pass True to sort results by gift price instead of send date. Sorting is applied before pagination. */
-      offset?: string; /** Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results */
+      offset?: string; /** Offset of the first entry to return as received from the previous request; use an empty string to get the first chunk of results */
       limit?: number; /** The maximum number of gifts to be returned; 1-100. Defaults to 100. */
     }>;
 
@@ -5251,6 +5576,10 @@ export namespace Telegram {
       limit?: number; /** The maximum number of gifts to be returned; 1-100. Defaults to 100. */
     }>;
 
+    export type GetUniqueGift = Readonly<{
+      name: string; /** Unique name of the gift */
+    }>;
+
     export type ConvertGiftToStars = Readonly<{
       business_connection_id: string; /** Unique identifier of the business connection */
       owned_gift_id: string; /** Unique identifier of the regular gift that should be converted to Telegram Stars */
@@ -5260,14 +5589,19 @@ export namespace Telegram {
       business_connection_id: string; /** Unique identifier of the business connection */
       owned_gift_id: string; /** Unique identifier of the regular gift that should be upgraded to a unique one */
       keep_original_details?: boolean; /** Pass True to keep the original gift text, sender and receiver in the upgraded gift */
-      star_count?: number; /** The amount of Telegram Stars that will be paid for the upgrade from the business account balance. If gift.prepaid_upgrade_star_count > 0, then pass 0, otherwise, the can_transfer_stars business bot right is required and gift.upgrade_star_count must be passed. */
+      star_count?: number; /** The amount of Telegram Stars that will be paid for the upgrade from the business account balance. If gift.prepaid_upgrade_star_count > 0, then pass 0; otherwise, the can_transfer_stars business bot right is required and gift.upgrade_star_count must be passed. */
     }>;
 
     export type TransferGift = Readonly<{
       business_connection_id: string; /** Unique identifier of the business connection */
-      owned_gift_id: string; /** Unique identifier of the regular gift that should be transferred */
-      new_owner_chat_id: number; /** Unique identifier of the chat which will own the gift. The chat must be active in the last 24 hours. */
+      owned_gift_id: string; /** Unique identifier of the unique gift that should be transferred */
+      new_owner_chat_id: number; /** Unique identifier of the chat which will own the gift. The chat must have been active in the last 24 hours. */
       star_count?: number; /** The amount of Telegram Stars that will be paid for the transfer from the business account balance. If positive, then the can_transfer_stars business bot right is required. */
+    }>;
+
+    export type DeleteBusinessAccountGift = Readonly<{
+      business_connection_id: string; /** Unique identifier of the business connection */
+      owned_gift_id: string; /** Unique identifier of the regular gift that should be deleted */
     }>;
 
     export type PostStory = Readonly<{
@@ -5327,32 +5661,32 @@ export namespace Telegram {
 
     export type EditMessageText = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message to be edited was sent */
-      chat_id?: number | string; /** Required if inline_message_id is not specified. Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username. */
+      chat_id?: number | string; /** Required if inline_message_id is not specified. Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username. */
       message_id?: number; /** Required if inline_message_id is not specified. Identifier of the message to edit. */
       inline_message_id?: string; /** Required if chat_id and message_id are not specified. Identifier of the inline message. */
       text?: string; /** New text of the message, 1-4096 characters after entity parsing; required if rich_message isn't specified */
       parse_mode?: string; /** Mode for parsing entities in the message text. See formatting options for more details. */
       entities?: ReadonlyArray<MessageEntity>; /** A JSON-serialized list of special entities that appear in message text, which can be specified instead of parse_mode */
       link_preview_options?: LinkPreviewOptions; /** Link preview generation options for the message */
-      rich_message?: InputRichMessage; /** New rich content of the message; required if text isn't specified. Direct upload of new files and explicit upload of files by a URL isn't supported when an inline message is edited. */
+      rich_message?: InputRichMessage; /** New rich content of the message; required if text isn't specified. Direct upload of new files and explicit upload of files by a URL aren't supported when an inline message is edited. */
       reply_markup?: InlineKeyboardMarkup; /** A JSON-serialized object for an inline keyboard */
     }>;
 
     export type EditMessageCaption = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message to be edited was sent */
-      chat_id?: number | string; /** Required if inline_message_id is not specified. Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username. */
+      chat_id?: number | string; /** Required if inline_message_id is not specified. Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username. */
       message_id?: number; /** Required if inline_message_id is not specified. Identifier of the message to edit. */
       inline_message_id?: string; /** Required if chat_id and message_id are not specified. Identifier of the inline message. */
       caption?: string; /** New caption of the message, 0-1024 characters after entities parsing */
       parse_mode?: string; /** Mode for parsing entities in the message caption. See formatting options for more details. */
       caption_entities?: ReadonlyArray<MessageEntity>; /** A JSON-serialized list of special entities that appear in the caption, which can be specified instead of parse_mode */
-      show_caption_above_media?: boolean; /** Pass True if the caption must be shown above the message media. Supported only for animation, photo and video messages. */
+      show_caption_above_media?: boolean; /** Pass True if the caption must be shown above the message media. Supported only for animation, live photo, paid media, photo, video and widget messages. */
       reply_markup?: InlineKeyboardMarkup; /** A JSON-serialized object for an inline keyboard */
     }>;
 
     export type EditMessageMedia = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message to be edited was sent */
-      chat_id?: number | string; /** Required if inline_message_id is not specified. Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username. */
+      chat_id?: number | string; /** Required if inline_message_id is not specified. Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username. */
       message_id?: number; /** Required if inline_message_id is not specified. Identifier of the message to edit. */
       inline_message_id?: string; /** Required if chat_id and message_id are not specified. Identifier of the inline message. */
       media: InputMedia; /** A JSON-serialized object for the new media content of the message */
@@ -5361,7 +5695,7 @@ export namespace Telegram {
 
     export type EditMessageLiveLocation = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message to be edited was sent */
-      chat_id?: number | string; /** Required if inline_message_id is not specified. Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username. */
+      chat_id?: number | string; /** Required if inline_message_id is not specified. Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username. */
       message_id?: number; /** Required if inline_message_id is not specified. Identifier of the message to edit. */
       inline_message_id?: string; /** Required if chat_id and message_id are not specified. Identifier of the inline message. */
       latitude: number; /** Latitude of new location */
@@ -5375,23 +5709,37 @@ export namespace Telegram {
 
     export type StopMessageLiveLocation = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message to be edited was sent */
-      chat_id?: number | string; /** Required if inline_message_id is not specified. Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username. */
+      chat_id?: number | string; /** Required if inline_message_id is not specified. Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username. */
       message_id?: number; /** Required if inline_message_id is not specified. Identifier of the message with live location to stop. */
       inline_message_id?: string; /** Required if chat_id and message_id are not specified. Identifier of the inline message. */
       reply_markup?: InlineKeyboardMarkup; /** A JSON-serialized object for a new inline keyboard */
     }>;
 
     export type EditMessageChecklist = Readonly<{
-      business_connection_id: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
+      business_connection_id: string; /** Unique identifier of the business connection on behalf of which the message to be edited was sent */
       chat_id: number | string; /** Unique identifier for the target chat or username of the target bot in the format @username */
       message_id: number; /** Unique identifier for the target message */
       checklist: InputChecklist; /** A JSON-serialized object for the new checklist */
       reply_markup?: InlineKeyboardMarkup; /** A JSON-serialized object for the new inline keyboard for the message */
     }>;
 
+    export type EditMessageWidgetData = Readonly<{
+      chat_id?: number | string; /** Required if inline_message_id is not specified. Unique identifier for the target chat or username of the target supergroup in the format @username. */
+      message_id?: number; /** Required if inline_message_id is not specified. Identifier of the message with the widget. */
+      inline_message_id?: string; /** Required if chat_id and message_id are not specified. Identifier of the inline message. */
+      public_data?: string; /** New public data of the widget, 0-1024 bytes; pass an empty string to remove the public data. If omitted, then the public data isn't changed. */
+      chat_data?: string; /** New data of the widget, which is specific to the message, 0-1024 bytes; pass an empty string to remove the data. If omitted, then the data isn't changed. */
+    }>;
+
+    export type EditSharedWidgetData = Readonly<{
+      widget_id: string; /** Unique identifier of the shared widget */
+      public_data: string; /** New public data of the widget, 0-1024 bytes; pass an empty string to remove the public data */
+      cache_time?: number; /** The maximum amount of time in seconds that the public data of the widget may be cached client-side; 5-3600. If omitted, then the current value is kept, which is 30 by default. */
+    }>;
+
     export type EditMessageReplyMarkup = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message to be edited was sent */
-      chat_id?: number | string; /** Required if inline_message_id is not specified. Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username. */
+      chat_id?: number | string; /** Required if inline_message_id is not specified. Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username. */
       message_id?: number; /** Required if inline_message_id is not specified. Identifier of the message to edit. */
       inline_message_id?: string; /** Required if chat_id and message_id are not specified. Identifier of the inline message. */
       reply_markup?: InlineKeyboardMarkup; /** A JSON-serialized object for an inline keyboard */
@@ -5399,7 +5747,7 @@ export namespace Telegram {
 
     export type StopPoll = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message to be edited was sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username */
       message_id: number; /** Identifier of the original message with the poll */
       reply_markup?: InlineKeyboardMarkup; /** A JSON-serialized object for a new message inline keyboard */
     }>;
@@ -5431,7 +5779,7 @@ export namespace Telegram {
       caption?: string; /** New caption of the message, 0-1024 characters after entities parsing */
       parse_mode?: string; /** Mode for parsing entities in the message caption. See formatting options for more details. */
       caption_entities?: ReadonlyArray<MessageEntity>; /** A JSON-serialized list of special entities that appear in the caption, which can be specified instead of parse_mode */
-      show_caption_above_media?: boolean; /** Pass True if the caption must be shown above the message media. Supported only for animation, photo and video messages. */
+      show_caption_above_media?: boolean; /** Pass True if the caption must be shown above the message media. Supported only for animation, live photo, photo and video messages. */
       reply_markup?: InlineKeyboardMarkup; /** A JSON-serialized object for an inline keyboard */
     }>;
 
@@ -5445,7 +5793,7 @@ export namespace Telegram {
     export type ApproveSuggestedPost = Readonly<{
       chat_id: number; /** Unique identifier for the target direct messages chat */
       message_id: number; /** Identifier of a suggested post message to approve */
-      send_date?: number; /** Point in time (Unix timestamp) when the post is expected to be published; omit if the date has already been specified when the suggested post was created. If specified, then the date must be not more than 2678400 seconds (30 days) in the future. */
+      send_date?: number; /** Point in time (Unix timestamp) when the post is expected to be published; omit if the date has already been specified when the suggested post was created. If specified, then the date must not be more than 2678400 seconds (30 days) in the future. */
     }>;
 
     export type DeclineSuggestedPost = Readonly<{
@@ -5455,12 +5803,12 @@ export namespace Telegram {
     }>;
 
     export type DeleteMessage = Readonly<{
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username */
       message_id: number; /** Identifier of the message to delete */
     }>;
 
     export type DeleteMessages = Readonly<{
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username */
       message_ids: ReadonlyArray<number>; /** A JSON-serialized list of 1-100 identifiers of messages to delete. See deleteMessage for limitations on which messages can be deleted. */
     }>;
 
@@ -5485,7 +5833,7 @@ export namespace Telegram {
 
     export type SendSticker = Readonly<{
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id?: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username; required unless the message is sent as an ephemeral reply to a callback query */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       ephemeral_message_parameters?: EphemeralMessageParameters; /** A JSON-serialized object containing the parameters of the ephemeral message to send */
@@ -5552,7 +5900,7 @@ export namespace Telegram {
 
     export type SetStickerKeywords = Readonly<{
       sticker: string; /** File identifier of the sticker */
-      keywords?: ReadonlyArray<string>; /** A JSON-serialized list of 0-20 search keywords for the sticker with total length of up to 64 characters */
+      keywords?: ReadonlyArray<string>; /** A JSON-serialized list of 0-20 search keywords for the sticker with a total length of up to 64 characters */
     }>;
 
     export type SetStickerMaskPosition = Readonly<{
@@ -5582,8 +5930,8 @@ export namespace Telegram {
     }>;
 
     export type SendRichMessage = Readonly<{
-      business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent. Bot can send rich messages on behalf of a business account only if the corresponding user can send rich messages. */
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the message will be sent. The bot can send rich messages on behalf of a business account only if the corresponding user can send rich messages. */
+      chat_id?: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username; required unless the message is sent as an ephemeral reply to a callback query */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       ephemeral_message_parameters?: EphemeralMessageParameters; /** A JSON-serialized object containing the parameters of the ephemeral message to send */
@@ -5601,7 +5949,7 @@ export namespace Telegram {
       chat_id: number; /** Unique identifier for the target private chat */
       message_thread_id?: number; /** Unique identifier for the target message thread */
       draft_id: number; /** Unique identifier of the message draft; must be non-zero. Changes to drafts with the same identifier are animated. Otherwise, the draft is replaced without animation. */
-      rich_message: InputRichMessage; /** The partial message to be streamed. Direct upload of new files and explicit upload of files by a URL isn't supported. */
+      rich_message: InputRichMessage; /** The partial message to be streamed. Direct upload of new files and explicit upload of files by a URL aren't supported. */
       can_stop?: boolean; /** Pass True to show the user a button to stop further drafts. The bot will receive an Update “stopped_message_generation” if the user presses the button. */
       keep_on_stop?: boolean; /** Pass True to keep the draft in the chat when the button is pressed. The draft will still disappear after a short time or if the bot sends a message. To fully preserve the partial draft, the bot should send it as a new message. */
     }>;
@@ -5616,19 +5964,19 @@ export namespace Telegram {
     }>;
 
     export type SendInvoice = Readonly<{
-      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup or channel in the format @username */
+      chat_id: number | string; /** Unique identifier for the target chat or username of the target bot, supergroup, or channel in the format @username */
       message_thread_id?: number; /** Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only */
       direct_messages_topic_id?: number; /** Identifier of the direct messages topic to which the message will be sent; required if the message is sent to a direct messages chat */
       title: string; /** Product name, 1-32 characters */
       description: string; /** Product description, 1-255 characters */
-      payload: string; /** Bot-defined invoice payload, 1-128 bytes. This will not be displayed to the user, use it for your internal processes. */
+      payload: string; /** Bot-defined invoice payload, 1-128 bytes. This will not be displayed to the user; use it for your internal processes. */
       provider_token?: string; /** Payment provider token, obtained via @BotFather. Pass an empty string for payments in Telegram Stars. */
       currency: string; /** Three-letter ISO 4217 currency code, see more on currencies. Pass “XTR” for payments in Telegram Stars. */
       prices: ReadonlyArray<LabeledPrice>; /** Price breakdown, a JSON-serialized list of components (e.g. product price, tax, discount, delivery cost, delivery tax, bonus, etc.). Must contain exactly one item for payments in Telegram Stars. */
-      max_tip_amount?: number; /** The maximum accepted amount for tips in the smallest units of the currency (integer, not float/double). For example, for a maximum tip of US$ 1.45 pass max_tip_amount = 145. See the exp parameter in currencies.json, it shows the number of digits past the decimal point for each currency (2 for the majority of currencies). Defaults to 0. Not supported for payments in Telegram Stars. */
-      suggested_tip_amounts?: ReadonlyArray<number>; /** A JSON-serialized Array of suggested amounts of tips in the smallest units of the currency (integer, not float/double). At most 4 suggested tip amounts can be specified. The suggested tip amounts must be positive, passed in a strictly increased order and must not exceed max_tip_amount. */
+      max_tip_amount?: number; /** The maximum accepted amount for tips in the smallest units of the currency (integer, not float/double). For example, for a maximum tip of US$ 1.45 pass max_tip_amount = 145. See the exp parameter in currencies.json; it shows the number of digits past the decimal point for each currency (2 for the majority of currencies). Defaults to 0. Not supported for payments in Telegram Stars. */
+      suggested_tip_amounts?: ReadonlyArray<number>; /** A JSON-serialized Array of suggested amounts of tips in the smallest units of the currency (integer, not float/double). At most 4 suggested tip amounts can be specified. The suggested tip amounts must be positive, passed in a strictly increasing order and must not exceed max_tip_amount. */
       start_parameter?: string; /** Unique deep-linking parameter. If left empty, forwarded copies of the sent message will have a Pay button, allowing multiple users to pay directly from the forwarded message, using the same invoice. If non-empty, forwarded copies of the sent message will have a URL button with a deep link to the bot (instead of a Pay button), with the value used as the start parameter. */
-      provider_data?: string; /** JSON-serialized data about the invoice, which will be shared with the payment provider. A detailed description of required fields should be provided by the payment provider. */
+      provider_data?: string; /** JSON-serialized data about the invoice, which will be shared with the payment provider. A detailed description of the required fields should be provided by the payment provider. */
       photo_url?: string; /** URL of the product photo for the invoice. Can be a photo of the goods or a marketing image for a service. People like it better when they see what they are paying for. */
       photo_size?: number; /** Photo size in bytes */
       photo_width?: number; /** Photo width */
@@ -5653,14 +6001,14 @@ export namespace Telegram {
       business_connection_id?: string; /** Unique identifier of the business connection on behalf of which the link will be created. For payments in Telegram Stars only. */
       title: string; /** Product name, 1-32 characters */
       description: string; /** Product description, 1-255 characters */
-      payload: string; /** Bot-defined invoice payload, 1-128 bytes. This will not be displayed to the user, use it for your internal processes. */
+      payload: string; /** Bot-defined invoice payload, 1-128 bytes. This will not be displayed to the user; use it for your internal processes. */
       provider_token?: string; /** Payment provider token, obtained via @BotFather. Pass an empty string for payments in Telegram Stars. */
       currency: string; /** Three-letter ISO 4217 currency code, see more on currencies. Pass “XTR” for payments in Telegram Stars. */
       prices: ReadonlyArray<LabeledPrice>; /** Price breakdown, a JSON-serialized list of components (e.g. product price, tax, discount, delivery cost, delivery tax, bonus, etc.). Must contain exactly one item for payments in Telegram Stars. */
-      subscription_period?: number; /** The number of seconds the subscription will be active for before the next payment. The currency must be set to “XTR” (Telegram Stars) if the parameter is used. Currently, it must always be 2592000 (30 days) if specified. Any number of subscriptions can be active for a given bot at the same time, including multiple concurrent subscriptions from the same user. Subscription price must no exceed 10000 Telegram Stars. */
-      max_tip_amount?: number; /** The maximum accepted amount for tips in the smallest units of the currency (integer, not float/double). For example, for a maximum tip of US$ 1.45 pass max_tip_amount = 145. See the exp parameter in currencies.json, it shows the number of digits past the decimal point for each currency (2 for the majority of currencies). Defaults to 0. Not supported for payments in Telegram Stars. */
-      suggested_tip_amounts?: ReadonlyArray<number>; /** A JSON-serialized Array of suggested amounts of tips in the smallest units of the currency (integer, not float/double). At most 4 suggested tip amounts can be specified. The suggested tip amounts must be positive, passed in a strictly increased order and must not exceed max_tip_amount. */
-      provider_data?: string; /** JSON-serialized data about the invoice, which will be shared with the payment provider. A detailed description of required fields should be provided by the payment provider. */
+      subscription_period?: number; /** The number of seconds the subscription will be active for before the next payment. The currency must be set to “XTR” (Telegram Stars) if the parameter is used. Currently, it must always be 2592000 (30 days) if specified. Any number of subscriptions can be active for a given bot at the same time, including multiple concurrent subscriptions from the same user. Subscription price must not exceed 10000 Telegram Stars. */
+      max_tip_amount?: number; /** The maximum accepted amount for tips in the smallest units of the currency (integer, not float/double). For example, for a maximum tip of US$ 1.45 pass max_tip_amount = 145. See the exp parameter in currencies.json; it shows the number of digits past the decimal point for each currency (2 for the majority of currencies). Defaults to 0. Not supported for payments in Telegram Stars. */
+      suggested_tip_amounts?: ReadonlyArray<number>; /** A JSON-serialized Array of suggested amounts of tips in the smallest units of the currency (integer, not float/double). At most 4 suggested tip amounts can be specified. The suggested tip amounts must be positive, passed in a strictly increasing order and must not exceed max_tip_amount. */
+      provider_data?: string; /** JSON-serialized data about the invoice, which will be shared with the payment provider. A detailed description of the required fields should be provided by the payment provider. */
       photo_url?: string; /** URL of the product photo for the invoice. Can be a photo of the goods or a marketing image for a service. */
       photo_size?: number; /** Photo size in bytes */
       photo_width?: number; /** Photo width */
@@ -5678,13 +6026,13 @@ export namespace Telegram {
       shipping_query_id: string; /** Unique identifier for the query to be answered */
       ok: boolean; /** Pass True if delivery to the specified address is possible and False if there are any problems (for example, if delivery to the specified address is not possible) */
       shipping_options?: ReadonlyArray<ShippingOption>; /** Required if ok is True. A JSON-serialized Array of available shipping options. */
-      error_message?: string; /** Required if ok is False. Error message in human readable form that explains why it is impossible to complete the order (e.g. “Sorry, delivery to your desired address is unavailable”). Telegram will display this message to the user. */
+      error_message?: string; /** Required if ok is False. Error message in human-readable form that explains why it is impossible to complete the order (e.g. “Sorry, delivery to your desired address is unavailable”). Telegram will display this message to the user. */
     }>;
 
     export type AnswerPreCheckoutQuery = Readonly<{
       pre_checkout_query_id: string; /** Unique identifier for the query to be answered */
       ok: boolean; /** Specify True if everything is alright (goods are available, etc.) and the bot is ready to proceed with the order. Use False if there are any problems. */
-      error_message?: string; /** Required if ok is False. Error message in human readable form that explains the reason for failure to proceed with the checkout (e.g. "Sorry, somebody just bought the last of our amazing black T-shirts while you were busy filling out your payment details. Please choose a different color or garment!"). Telegram will display this message to the user. */
+      error_message?: string; /** Required if ok is False. Error message in human-readable form that explains the reason for failure to proceed with the checkout (e.g. "Sorry, somebody just bought the last of our amazing black T-shirts while you were busy filling out your payment details. Please choose a different color or garment!"). Telegram will display this message to the user. */
     }>;
 
     export type GetStarTransactions = Readonly<{
@@ -5747,7 +6095,7 @@ export namespace Telegram {
     getUpdates(params: Telegram.Params.GetUpdates): ITelegramResponse<ReadonlyArray<Update>>;
 
     /**
-     * Use this method to specify a URL and receive incoming updates via an outgoing webhook. Whenever there is an update for the bot, we will send an HTTPS POST request to the specified URL, containing a JSON-serialized Update. In case of an unsuccessful request (a request with response HTTP status code different from 2XY), we will repeat the request and give up after a reasonable amount of attempts. Returns True on success. If you'd like to make sure that the webhook was set by you, you can specify secret data in the parameter secret_token. If specified, the request will contain a header “X-Telegram-Bot-Api-Secret-Token” with the secret token as content.
+     * Use this method to specify a URL and receive incoming updates via an outgoing webhook. Whenever there is an update for the bot, we will send an HTTPS POST request to the specified URL, containing a JSON-serialized Update. In case of an unsuccessful request (a request with response HTTP status code different from 2XY), we will repeat the request and give up after a reasonable number of attempts. Returns True on success. If you'd like to make sure that the webhook was set by you, you can specify secret data in the parameter secret_token. If specified, the request will contain a header “X-Telegram-Bot-Api-Secret-Token” with the secret token as content.
      */
     setWebhook(params: Telegram.Params.SetWebhook): ITelegramResponse<true>;
 
@@ -5757,17 +6105,17 @@ export namespace Telegram {
     deleteWebhook(params: Telegram.Params.DeleteWebhook): ITelegramResponse<true>;
 
     /**
-     * Use this method to get current webhook status. Requires no parameters. On success, returns a WebhookInfo object. If the bot is using getUpdates, will return an object with the url field empty.
+     * Use this method to get the current webhook status. Requires no parameters. On success, returns a WebhookInfo object. If the bot is using getUpdates, it will return an object with the url field empty.
      */
     getWebhookInfo(): ITelegramResponse<WebhookInfo>;
 
     /**
-     * A simple method for testing your bot's authentication token. Requires no parameters. Returns basic information about the bot in form of a User object.
+     * A simple method for testing your bot's authentication token. Requires no parameters. Returns information about the bot in the form of a BotFullInfo object.
      */
-    getMe(): ITelegramResponse<User>;
+    getMe(): ITelegramResponse<BotFullInfo>;
 
     /**
-     * Use this method to log out from the cloud Bot API server before launching the bot locally. You must log out the bot before running it locally, otherwise there is no guarantee that the bot will receive updates. After a successful call, you can immediately log in on a local server, but will not be able to log in back to the cloud Bot API server for 10 minutes. Returns True on success. Requires no parameters.
+     * Use this method to log out from the cloud Bot API server before launching the bot locally. You must log out the bot before running it locally; otherwise, there is no guarantee that the bot will receive updates. After a successful call, you can immediately log in on a local server, but will not be able to log back in to the cloud Bot API server for 10 minutes. Returns True on success. Requires no parameters.
      */
     logOut(): ITelegramResponse<true>;
 
@@ -5792,12 +6140,12 @@ export namespace Telegram {
     forwardMessages(params: Telegram.Params.ForwardMessages): ITelegramResponse<ReadonlyArray<MessageId>>;
 
     /**
-     * Use this method to copy messages of any kind. Service messages, paid media messages, giveaway messages, giveaway winners messages, and invoice messages can't be copied. A quiz poll can be copied only if the value of the field correct_option_ids is known to the bot. The method is analogous to the method forwardMessage, but the copied message doesn't have a link to the original message. Returns the MessageId of the sent message on success.
+     * Use this method to copy messages of any kind. Service messages, paid media messages, giveaway messages, giveaway winners messages, invoice messages, and widget messages can't be copied. A quiz poll can be copied only if the value of the field correct_option_ids is known to the bot. The method is analogous to the method forwardMessage, but the copied message doesn't have a link to the original message. Returns the MessageId of the sent message on success.
      */
     copyMessage(params: Telegram.Params.CopyMessage): ITelegramResponse<MessageId>;
 
     /**
-     * Use this method to copy messages of any kind. If some of the specified messages can't be found or copied, they are skipped. Service messages, paid media messages, giveaway messages, giveaway winners messages, and invoice messages can't be copied. A quiz poll can be copied only if the value of the field correct_option_ids is known to the bot. The method is analogous to the method forwardMessages, but the copied messages don't have a link to the original message. Album grouping is kept for copied messages. On success, an Array of MessageId of the sent messages is returned.
+     * Use this method to copy messages of any kind. If some of the specified messages can't be found or copied, they are skipped. Service messages, paid media messages, giveaway messages, giveaway winners messages, invoice messages, and widget messages can't be copied. A quiz poll can be copied only if the value of the field correct_option_ids is known to the bot. The method is analogous to the method forwardMessages, but the copied messages don't have a link to the original message. Album grouping is kept for copied messages. On success, an Array of MessageId of the sent messages is returned.
      */
     copyMessages(params: Telegram.Params.CopyMessages): ITelegramResponse<ReadonlyArray<MessageId>>;
 
@@ -5812,34 +6160,44 @@ export namespace Telegram {
     sendLivePhoto(params: Telegram.Params.SendLivePhoto): ITelegramResponse<Message>;
 
     /**
-     * Use this method to send audio files, if you want Telegram clients to display them in the music player. Your audio must be in the .MP3 or .M4A format. On success, the sent Message is returned. Bots can currently send audio files of up to 50 MB in size, this limit may be changed in the future. For sending voice messages, use the sendVoice method instead.
+     * Use this method to send audio files, if you want Telegram clients to display them in the music player. Your audio must be in the .MP3 or .M4A format. On success, the sent Message is returned. Bots can currently send audio files of up to 50 MB in size; this limit may be changed in the future. For sending voice messages, use the sendVoice method instead.
      */
     sendAudio(params: Telegram.Params.SendAudio): ITelegramResponse<Message>;
 
     /**
-     * Use this method to send general files. On success, the sent Message is returned. Bots can currently send files of any type of up to 50 MB in size, this limit may be changed in the future.
+     * Use this method to send general files. On success, the sent Message is returned. Bots can currently send files of any type of up to 50 MB in size; this limit may be changed in the future.
      */
     sendDocument(params: Telegram.Params.SendDocument): ITelegramResponse<Message>;
 
     /**
-     * Use this method to send video files, Telegram clients support MPEG4 videos (other formats may be sent as Document). On success, the sent Message is returned. Bots can currently send video files of up to 50 MB in size, this limit may be changed in the future.
+     * Use this method to send video files; Telegram clients support MPEG4 videos (other formats may be sent as Document). On success, the sent Message is returned. Bots can currently send video files of up to 50 MB in size; this limit may be changed in the future.
      */
     sendVideo(params: Telegram.Params.SendVideo): ITelegramResponse<Message>;
 
     /**
-     * Use this method to send animation files (GIF or H.264/MPEG-4 AVC video without sound). On success, the sent Message is returned. Bots can currently send animation files of up to 50 MB in size, this limit may be changed in the future.
+     * Use this method to send animation files (GIF or H.264/MPEG-4 AVC video without sound). On success, the sent Message is returned. Bots can currently send animation files of up to 50 MB in size; this limit may be changed in the future.
      */
     sendAnimation(params: Telegram.Params.SendAnimation): ITelegramResponse<Message>;
 
     /**
-     * Use this method to send audio files, if you want Telegram clients to display the file as a playable voice message. For this to work, your audio must be in an .OGG file encoded with OPUS, or in .MP3 format, or in .M4A format (other formats may be sent as Audio or Document). On success, the sent Message is returned. Bots can currently send voice messages of up to 50 MB in size, this limit may be changed in the future.
+     * Use this method to send audio files, if you want Telegram clients to display the file as a playable voice message. For this to work, your audio must be in an .OGG file encoded with OPUS, or in .MP3 format, or in .M4A format (other formats may be sent as Audio or Document). On success, the sent Message is returned. Bots can currently send voice messages of up to 50 MB in size; this limit may be changed in the future.
      */
     sendVoice(params: Telegram.Params.SendVoice): ITelegramResponse<Message>;
 
     /**
-     * Use this method to send a rounded square MPEG4 video of up to 1 minute long. On success, the sent Message is returned.
+     * Use this method to send a rounded square MPEG4 video up to 1 minute long. On success, the sent Message is returned.
      */
     sendVideoNote(params: Telegram.Params.SendVideoNote): ITelegramResponse<Message>;
+
+    /**
+     * Use this method to send a message with an HTML widget. Currently, in the production environment, widgets can be sent only to private chats, and sent widgets automatically have protected content and therefore can't be forwarded. On success, the sent Message is returned.
+     */
+    sendWidget(params: Telegram.Params.SendWidget): ITelegramResponse<Message>;
+
+    /**
+     * Use this method to resend a shared widget created by the bot. Currently, in the production environment, widgets can be sent only to private chats, and sent widgets automatically have protected content and therefore can't be forwarded. On success, the sent Message is returned.
+     */
+    sendSharedWidget(params: Telegram.Params.SendSharedWidget): ITelegramResponse<Message>;
 
     /**
      * Use this method to send paid media. On success, the sent Message is returned.
@@ -5847,12 +6205,12 @@ export namespace Telegram {
     sendPaidMedia(params: Telegram.Params.SendPaidMedia): ITelegramResponse<Message>;
 
     /**
-     * Use this method to send a group of photos, live photos, videos, documents or audios as an album. Documents and audio files can be only grouped in an album with messages of the same type. On success, an Array of Message objects that were sent is returned.
+     * Use this method to send a group of photos, live photos, videos, documents or audios as an album. Documents and audio files can only be grouped in an album with messages of the same type. On success, an Array of Message objects that were sent is returned.
      */
     sendMediaGroup(params: Telegram.Params.SendMediaGroup): ITelegramResponse<ReadonlyArray<Message>>;
 
     /**
-     * Use this method to send point on the map. On success, the sent Message is returned.
+     * Use this method to send a point on the map. On success, the sent Message is returned.
      */
     sendLocation(params: Telegram.Params.SendLocation): ITelegramResponse<Message>;
 
@@ -5957,7 +6315,7 @@ export namespace Telegram {
     unbanChatSenderChat(params: Telegram.Params.UnbanChatSenderChat): ITelegramResponse<true>;
 
     /**
-     * Use this method to set default chat permissions for all members. The bot must be an administrator in the group or a supergroup for this to work and must have the can_restrict_members administrator rights. Returns True on success.
+     * Use this method to set default chat permissions for all members. The bot must be an administrator in the group or a supergroup for this to work and must have the can_restrict_members administrator right. Returns True on success.
      */
     setChatPermissions(params: Telegram.Params.SetChatPermissions): ITelegramResponse<true>;
 
@@ -5967,7 +6325,7 @@ export namespace Telegram {
     exportChatInviteLink(params: Telegram.Params.ExportChatInviteLink): ITelegramResponse<string>;
 
     /**
-     * Use this method to create an additional invite link for a chat. The bot must be an administrator in the chat for this to work and must have the appropriate administrator rights. The link can be revoked using the method revokeChatInviteLink. Returns the new invite link as ChatInviteLink object.
+     * Use this method to create an additional invite link for a chat. The bot must be an administrator in the chat for this to work and must have the appropriate administrator rights. The link can be revoked using the method revokeChatInviteLink. Returns the new invite link as a ChatInviteLink object.
      */
     createChatInviteLink(params: Telegram.Params.CreateChatInviteLink): ITelegramResponse<ChatInviteLink>;
 
@@ -5977,17 +6335,17 @@ export namespace Telegram {
     editChatInviteLink(params: Telegram.Params.EditChatInviteLink): ITelegramResponse<ChatInviteLink>;
 
     /**
-     * Use this method to create a subscription invite link for a channel chat. The bot must have the can_invite_users administrator rights. The link can be edited using the method editChatSubscriptionInviteLink or revoked using the method revokeChatInviteLink. Returns the new invite link as a ChatInviteLink object.
+     * Use this method to create a subscription invite link for a channel chat. The bot must have the can_invite_users administrator right. The link can be edited using the method editChatSubscriptionInviteLink or revoked using the method revokeChatInviteLink. Returns the new invite link as a ChatInviteLink object.
      */
     createChatSubscriptionInviteLink(params: Telegram.Params.CreateChatSubscriptionInviteLink): ITelegramResponse<ChatInviteLink>;
 
     /**
-     * Use this method to edit a subscription invite link created by the bot. The bot must have the can_invite_users administrator rights. Returns the edited invite link as a ChatInviteLink object.
+     * Use this method to edit a subscription invite link created by the bot. The bot must have the can_invite_users administrator right. Returns the edited invite link as a ChatInviteLink object.
      */
     editChatSubscriptionInviteLink(params: Telegram.Params.EditChatSubscriptionInviteLink): ITelegramResponse<ChatInviteLink>;
 
     /**
-     * Use this method to revoke an invite link created by the bot. If the primary link is revoked, a new link is automatically generated. The bot must be an administrator in the chat for this to work and must have the appropriate administrator rights. Returns the revoked invite link as ChatInviteLink object.
+     * Use this method to revoke an invite link created by the bot. If the primary link is revoked, a new link is automatically generated. The bot must be an administrator in the chat for this to work and must have the appropriate administrator rights. Returns the revoked invite link as a ChatInviteLink object.
      */
     revokeChatInviteLink(params: Telegram.Params.RevokeChatInviteLink): ITelegramResponse<ChatInviteLink>;
 
@@ -6072,6 +6430,11 @@ export namespace Telegram {
     getChatMember(params: Telegram.Params.GetChatMember): ITelegramResponse<ChatMember>;
 
     /**
+     * Use this method to get the list of backdrops, which can be used as the background of a theme of the screen for sharing a link to a user or a chat. Requires no parameters. Returns a ChatShareThemeBackdrops object.
+     */
+    getChatShareThemeBackdrops(): ITelegramResponse<ChatShareThemeBackdrops>;
+
+    /**
      * Use this method to get the last messages from the personal chat (i.e., the chat currently added to their profile) of a given user. On success, an Array of Message objects is returned.
      */
     getUserPersonalChatMessages(params: Telegram.Params.GetUserPersonalChatMessages): ITelegramResponse<ReadonlyArray<Message>>;
@@ -6092,27 +6455,27 @@ export namespace Telegram {
     getForumTopicIconStickers(): ITelegramResponse<ReadonlyArray<Sticker>>;
 
     /**
-     * Use this method to create a topic in a forum supergroup chat or a private chat with a user. In the case of a supergroup chat the bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator right. Returns information about the created topic as a ForumTopic object.
+     * Use this method to create a topic in a forum supergroup chat or a private chat with a user. In the case of a supergroup chat the bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator right. In the case of a private chat, a link to the topic can be created in the format https://t.me/<bot_username>/<message_thread_id>; the link opens the topic only for the user. Returns information about the created topic as a ForumTopic object.
      */
     createForumTopic(params: Telegram.Params.CreateForumTopic): ITelegramResponse<ForumTopic>;
 
     /**
-     * Use this method to edit name and icon of a topic in a forum supergroup chat or a private chat with a user. In the case of a supergroup chat the bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator rights, unless it is the creator of the topic. Returns True on success.
+     * Use this method to edit the name and icon of a topic in a forum supergroup chat or a private chat with a user. In the case of a supergroup chat the bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator right, unless it is the creator of the topic. Returns True on success.
      */
     editForumTopic(params: Telegram.Params.EditForumTopic): ITelegramResponse<true>;
 
     /**
-     * Use this method to close an open topic in a forum supergroup chat. The bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator rights, unless it is the creator of the topic. Returns True on success.
+     * Use this method to close an open topic in a forum supergroup chat. The bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator right, unless it is the creator of the topic. Returns True on success.
      */
     closeForumTopic(params: Telegram.Params.CloseForumTopic): ITelegramResponse<true>;
 
     /**
-     * Use this method to reopen a closed topic in a forum supergroup chat. The bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator rights, unless it is the creator of the topic. Returns True on success.
+     * Use this method to reopen a closed topic in a forum supergroup chat. The bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator right, unless it is the creator of the topic. Returns True on success.
      */
     reopenForumTopic(params: Telegram.Params.ReopenForumTopic): ITelegramResponse<true>;
 
     /**
-     * Use this method to delete a forum topic along with all its messages in a forum supergroup chat or a private chat with a user. In the case of a supergroup chat the bot must be an administrator in the chat for this to work and must have the can_delete_messages administrator rights. Returns True on success.
+     * Use this method to delete a forum topic along with all its messages in a forum supergroup chat or a private chat with a user. In the case of a supergroup chat the bot must be an administrator in the chat for this to work and must have the can_delete_messages administrator right. Returns True on success.
      */
     deleteForumTopic(params: Telegram.Params.DeleteForumTopic): ITelegramResponse<true>;
 
@@ -6122,27 +6485,27 @@ export namespace Telegram {
     unpinAllForumTopicMessages(params: Telegram.Params.UnpinAllForumTopicMessages): ITelegramResponse<true>;
 
     /**
-     * Use this method to edit the name of the 'General' topic in a forum supergroup chat. The bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator rights. Returns True on success.
+     * Use this method to edit the name of the 'General' topic in a forum supergroup chat. The bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator right. Returns True on success.
      */
     editGeneralForumTopic(params: Telegram.Params.EditGeneralForumTopic): ITelegramResponse<true>;
 
     /**
-     * Use this method to close an open 'General' topic in a forum supergroup chat. The bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator rights. Returns True on success.
+     * Use this method to close an open 'General' topic in a forum supergroup chat. The bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator right. Returns True on success.
      */
     closeGeneralForumTopic(params: Telegram.Params.CloseGeneralForumTopic): ITelegramResponse<true>;
 
     /**
-     * Use this method to reopen a closed 'General' topic in a forum supergroup chat. The bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator rights. The topic will be automatically unhidden if it was hidden. Returns True on success.
+     * Use this method to reopen a closed 'General' topic in a forum supergroup chat. The bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator right. The topic will be automatically unhidden if it was hidden. Returns True on success.
      */
     reopenGeneralForumTopic(params: Telegram.Params.ReopenGeneralForumTopic): ITelegramResponse<true>;
 
     /**
-     * Use this method to hide the 'General' topic in a forum supergroup chat. The bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator rights. The topic will be automatically closed if it was open. Returns True on success.
+     * Use this method to hide the 'General' topic in a forum supergroup chat. The bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator right. The topic will be automatically closed if it was open. Returns True on success.
      */
     hideGeneralForumTopic(params: Telegram.Params.HideGeneralForumTopic): ITelegramResponse<true>;
 
     /**
-     * Use this method to unhide the 'General' topic in a forum supergroup chat. The bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator rights. Returns True on success.
+     * Use this method to unhide the 'General' topic in a forum supergroup chat. The bot must be an administrator in the chat for this to work and must have the can_manage_topics administrator right. Returns True on success.
      */
     unhideGeneralForumTopic(params: Telegram.Params.UnhideGeneralForumTopic): ITelegramResponse<true>;
 
@@ -6152,9 +6515,14 @@ export namespace Telegram {
     unpinAllGeneralForumTopicMessages(params: Telegram.Params.UnpinAllGeneralForumTopicMessages): ITelegramResponse<true>;
 
     /**
-     * Use this method to send answers to callback queries sent from inline keyboards. The answer will be displayed to the user as a notification at the top of the chat screen or as an alert. On success, True is returned.
+     * Use this method to send answers to callback queries sent from inline keyboards or rich messages. The answer will be displayed to the user as a notification at the top of the chat screen or as an alert. On success, True is returned.
      */
     answerCallbackQuery(params: Telegram.Params.AnswerCallbackQuery): ITelegramResponse<true>;
+
+    /**
+     * Use this method to send an answer to a query from a widget. The query must be answered within 15 seconds. The answer is received only by the widget that sent the query and doesn't change data of the widget; use editMessageWidgetData or editSharedWidgetData to change it. On success, True is returned.
+     */
+    answerWidgetQuery(params: Telegram.Params.AnswerWidgetQuery): ITelegramResponse<true>;
 
     /**
      * Use this method to reply to a received guest message. On success, a SentGuestMessage object is returned.
@@ -6190,6 +6558,11 @@ export namespace Telegram {
      * Use this method to change the access settings of a managed bot. Returns True on success.
      */
     setManagedBotAccessSettings(params: Telegram.Params.SetManagedBotAccessSettings): ITelegramResponse<true>;
+
+    /**
+     * Use this method to change the settings of the bot. Settings that aren't specified remain unchanged. Returns True on success.
+     */
+    setMySettings(params: Telegram.Params.SetMySettings): ITelegramResponse<true>;
 
     /**
      * Use this method to change the list of the bot's commands. See this manual for more details about bot commands. Returns True on success.
@@ -6302,27 +6675,27 @@ export namespace Telegram {
     removeChatVerification(params: Telegram.Params.RemoveChatVerification): ITelegramResponse<true>;
 
     /**
-     * Marks incoming message as read on behalf of a business account. Requires the can_read_messages business bot right. Returns True on success.
+     * Marks an incoming message as read on behalf of a business account. Requires the can_read_messages business bot right. Returns True on success.
      */
     readBusinessMessage(params: Telegram.Params.ReadBusinessMessage): ITelegramResponse<true>;
 
     /**
-     * Delete messages on behalf of a business account. Requires the can_delete_sent_messages business bot right to delete messages sent by the bot itself, or the can_delete_all_messages business bot right to delete any message. Returns True on success.
+     * Deletes messages on behalf of a business account. Requires the can_delete_sent_messages business bot right to delete messages sent by the bot itself, or the can_delete_all_messages business bot right to delete any message. Returns True on success.
      */
     deleteBusinessMessages(params: Telegram.Params.DeleteBusinessMessages): ITelegramResponse<true>;
 
     /**
-     * Changes the first and last name of a managed business account. Requires the can_change_name business bot right. Returns True on success.
+     * Changes the first and last name of a managed business account. Requires the can_edit_name business bot right. Returns True on success.
      */
     setBusinessAccountName(params: Telegram.Params.SetBusinessAccountName): ITelegramResponse<true>;
 
     /**
-     * Changes the username of a managed business account. Requires the can_change_username business bot right. Returns True on success.
+     * Changes the username of a managed business account. Requires the can_edit_username business bot right. Returns True on success.
      */
     setBusinessAccountUsername(params: Telegram.Params.SetBusinessAccountUsername): ITelegramResponse<true>;
 
     /**
-     * Changes the bio of a managed business account. Requires the can_change_bio business bot right. Returns True on success.
+     * Changes the bio of a managed business account. Requires the can_edit_bio business bot right. Returns True on success.
      */
     setBusinessAccountBio(params: Telegram.Params.SetBusinessAccountBio): ITelegramResponse<true>;
 
@@ -6367,6 +6740,11 @@ export namespace Telegram {
     getChatGifts(params: Telegram.Params.GetChatGifts): ITelegramResponse<OwnedGifts>;
 
     /**
+     * Use this method to get information about a unique gift by its name. Returns a UniqueGift object on success.
+     */
+    getUniqueGift(params: Telegram.Params.GetUniqueGift): ITelegramResponse<UniqueGift>;
+
+    /**
      * Converts a given regular gift to Telegram Stars. Requires the can_convert_gifts_to_stars business bot right. Returns True on success.
      */
     convertGiftToStars(params: Telegram.Params.ConvertGiftToStars): ITelegramResponse<true>;
@@ -6377,9 +6755,14 @@ export namespace Telegram {
     upgradeGift(params: Telegram.Params.UpgradeGift): ITelegramResponse<true>;
 
     /**
-     * Transfers an owned unique gift to another user. Requires the can_transfer_and_upgrade_gifts business bot right. Requires can_transfer_stars business bot right if the transfer is paid. Returns True on success.
+     * Transfers an owned unique gift to another user. Requires the can_transfer_and_upgrade_gifts business bot right. Requires the can_transfer_stars business bot right if the transfer is paid. Returns True on success.
      */
     transferGift(params: Telegram.Params.TransferGift): ITelegramResponse<true>;
+
+    /**
+     * Deletes a regular gift owned by a managed business account without receiving Telegram Stars for it. Requires the can_convert_gifts_to_stars business bot right. The gift can be deleted only if it isn't limited (the field total_count of the Gift is omitted) and wasn't refunded. Returns True on success.
+     */
+    deleteBusinessAccountGift(params: Telegram.Params.DeleteBusinessAccountGift): ITelegramResponse<true>;
 
     /**
      * Posts a story on behalf of a managed business account. Requires the can_manage_stories business bot right. Returns Story on success.
@@ -6417,27 +6800,27 @@ export namespace Telegram {
     savePreparedKeyboardButton(params: Telegram.Params.SavePreparedKeyboardButton): ITelegramResponse<PreparedKeyboardButton>;
 
     /**
-     * Use this method to edit text, rich and game messages. On success, if the edited message is not an inline message, the edited Message is returned, otherwise True is returned. Note that business messages that were not sent by the bot and do not contain an inline keyboard can only be edited within 48 hours from the time they were sent.
+     * Use this method to edit text, rich and game messages. On success, if the edited message is not an inline message, the edited Message is returned; otherwise, True is returned. Note that business messages that were not sent by the bot and do not contain an inline keyboard can only be edited within 48 hours from the time they were sent.
      */
     editMessageText(params: Telegram.Params.EditMessageText): ITelegramResponse<Message | true>;
 
     /**
-     * Use this method to edit captions of messages. On success, if the edited message is not an inline message, the edited Message is returned, otherwise True is returned. Note that business messages that were not sent by the bot and do not contain an inline keyboard can only be edited within 48 hours from the time they were sent.
+     * Use this method to edit captions of messages. On success, if the edited message is not an inline message, the edited Message is returned; otherwise, True is returned. Note that business messages that were not sent by the bot and do not contain an inline keyboard can only be edited within 48 hours from the time they were sent.
      */
     editMessageCaption(params: Telegram.Params.EditMessageCaption): ITelegramResponse<Message | true>;
 
     /**
-     * Use this method to edit animation, audio, document, live photo, photo, or video messages, or to replace a text or a rich message with a media. If a message is part of a message album, then it can be edited only to an audio for audio albums, only to a document for document albums and to a photo, a live photo, or a video otherwise. When an inline message is edited, a new file can't be uploaded; use a previously uploaded file via its file_id or specify a URL. On success, if the edited message is not an inline message, the edited Message is returned, otherwise True is returned. Note that business messages that were not sent by the bot and do not contain an inline keyboard can only be edited within 48 hours from the time they were sent.
+     * Use this method to edit animation, audio, document, live photo, photo, or video messages, or to replace a text or a rich message with media. If a message is part of a message album, then it can be edited only to an audio for audio albums, only to a document for document albums and to a photo, a live photo, or a video otherwise. When an inline message is edited, a new file can't be uploaded; use a previously uploaded file via its file_id or specify a URL. On success, if the edited message is not an inline message, the edited Message is returned; otherwise, True is returned. Note that business messages that were not sent by the bot and do not contain an inline keyboard can only be edited within 48 hours from the time they were sent.
      */
     editMessageMedia(params: Telegram.Params.EditMessageMedia): ITelegramResponse<Message | true>;
 
     /**
-     * Use this method to edit live location messages. A location can be edited until its live_period expires or editing is explicitly disabled by a call to stopMessageLiveLocation. On success, if the edited message is not an inline message, the edited Message is returned, otherwise True is returned.
+     * Use this method to edit live location messages. A location can be edited until its live_period expires or editing is explicitly disabled by a call to stopMessageLiveLocation. On success, if the edited message is not an inline message, the edited Message is returned; otherwise, True is returned.
      */
     editMessageLiveLocation(params: Telegram.Params.EditMessageLiveLocation): ITelegramResponse<Message | true>;
 
     /**
-     * Use this method to stop updating a live location message before live_period expires. On success, if the message is not an inline message, the edited Message is returned, otherwise True is returned.
+     * Use this method to stop updating a live location message before live_period expires. On success, if the message is not an inline message, the edited Message is returned; otherwise, True is returned.
      */
     stopMessageLiveLocation(params: Telegram.Params.StopMessageLiveLocation): ITelegramResponse<Message | true>;
 
@@ -6447,7 +6830,17 @@ export namespace Telegram {
     editMessageChecklist(params: Telegram.Params.EditMessageChecklist): ITelegramResponse<Message>;
 
     /**
-     * Use this method to edit only the reply markup of messages. On success, if the edited message is not an inline message, the edited Message is returned, otherwise True is returned. Note that business messages that were not sent by the bot and do not contain an inline keyboard can only be edited within 48 hours from the time they were sent.
+     * Use this method to edit data of a widget in a message sent by the bot or via the bot (for inline bots). Public data of a shared widget can be changed at most once per second. On success, True is returned.
+     */
+    editMessageWidgetData(params: Telegram.Params.EditMessageWidgetData): ITelegramResponse<true>;
+
+    /**
+     * Use this method to edit public data of a shared widget created by the bot. A shared widget can be edited at most once per second. On success, True is returned.
+     */
+    editSharedWidgetData(params: Telegram.Params.EditSharedWidgetData): ITelegramResponse<true>;
+
+    /**
+     * Use this method to edit only the reply markup of messages. On success, if the edited message is not an inline message, the edited Message is returned; otherwise, True is returned. Note that business messages that were not sent by the bot and do not contain an inline keyboard can only be edited within 48 hours from the time they were sent.
      */
     editMessageReplyMarkup(params: Telegram.Params.EditMessageReplyMarkup): ITelegramResponse<Message | true>;
 
@@ -6487,7 +6880,7 @@ export namespace Telegram {
     declineSuggestedPost(params: Telegram.Params.DeclineSuggestedPost): ITelegramResponse<true>;
 
     /**
-     * Use this method to delete a message, including service messages, with the following limitations:- A message can only be deleted if it was sent less than 48 hours ago.- Service messages about a supergroup, channel, or forum topic creation can't be deleted.- A dice message in a private chat can only be deleted if it was sent more than 24 hours ago.- Bots can delete outgoing messages in private chats, groups, and supergroups.- Bots can delete incoming messages in private chats.- Bots granted can_post_messages permissions can delete outgoing messages in channels.- If the bot is an administrator of a group, it can delete any message there.- If the bot has can_delete_messages administrator right in a supergroup or a channel, it can delete any message there.- If the bot has can_manage_direct_messages administrator right in a channel, it can delete any message in the corresponding direct messages chat.Returns True on success.
+     * Use this method to delete a message, including service messages, with the following limitations:- A message can only be deleted if it was sent less than 48 hours ago.- Service messages about a supergroup, channel, or forum topic creation can't be deleted.- A dice message in a private chat can only be deleted if it was sent more than 24 hours ago.- Bots can delete outgoing messages in private chats, groups, and supergroups.- Bots can delete incoming messages in private chats.- Bots granted can_post_messages permissions can delete outgoing messages in channels.- If the bot is an administrator of a group, it can delete any message there.- If the bot has the can_delete_messages administrator right in a supergroup or a channel, it can delete any message there.- If the bot has the can_manage_direct_messages administrator right in a channel, it can delete any message in the corresponding direct messages chat.Returns True on success.
      */
     deleteMessage(params: Telegram.Params.DeleteMessage): ITelegramResponse<true>;
 
@@ -6647,7 +7040,7 @@ export namespace Telegram {
     editUserStarSubscription(params: Telegram.Params.EditUserStarSubscription): ITelegramResponse<true>;
 
     /**
-     * Informs a user that some of the Telegram Passport elements they provided contains errors. The user will not be able to re-submit their Passport to you until the errors are fixed (the contents of the field for which you returned the error must change). Returns True on success. Use this if the data submitted by the user doesn't satisfy the standards your service requires for any reason. For example, if a birthday date seems invalid, a submitted document is blurry, a scan shows evidence of tampering, etc. Supply some details in the error message to make sure the user knows how to correct the issues.
+     * Informs a user that some of the Telegram Passport elements they provided contain errors. The user will not be able to re-submit their Passport to you until the errors are fixed (the contents of the field for which you returned the error must change). Returns True on success. Use this if the data submitted by the user doesn't satisfy the standards your service requires for any reason. For example, if a birthday date seems invalid, a submitted document is blurry, a scan shows evidence of tampering, etc. Supply some details in the error message to make sure the user knows how to correct the issues.
      */
     setPassportDataErrors(params: Telegram.Params.SetPassportDataErrors): ITelegramResponse<true>;
 
@@ -6657,7 +7050,7 @@ export namespace Telegram {
     sendGame(params: Telegram.Params.SendGame): ITelegramResponse<Message>;
 
     /**
-     * Use this method to set the score of the specified user in a game message. On success, if the message is not an inline message, the Message is returned, otherwise True is returned. Returns an error, if the new score is not greater than the user's current score in the chat and force is False.
+     * Use this method to set the score of the specified user in a game message. On success, if the message is not an inline message, the Message is returned; otherwise, True is returned. Returns an error if the new score is not greater than the user's current score in the chat and force is False.
      */
     setGameScore(params: Telegram.Params.SetGameScore): ITelegramResponse<Message | true>;
 
